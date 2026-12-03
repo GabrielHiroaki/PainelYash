@@ -1296,6 +1296,7 @@ function isDiaUtil(data){
 
 		"2026-11-02", // Finados
 		"2026-11-15", // Proclamação da República
+		"2026-11-20", // Consciência Negra (feriado nacional desde 2024)
 		"2026-12-25"  // Natal
 	];
 
@@ -1517,6 +1518,7 @@ function calcularSistema(){
     let totalRendimentos = 0;
     let rendimentoHoje = 0;
 	let rendimentoHojeCofres = {};
+	let extratoCofres = {};
     let historicoSaldo = [];
 
     let dataInicio = new Date(lista[0].data + "T00:00:00");
@@ -1692,6 +1694,17 @@ function calcularSistema(){
 				}
 
                 totalRendimentos += rendimentoLiquido;
+                if(!extratoCofres[nome]) extratoCofres[nome] = {};
+                if(!extratoCofres[nome][dataAtual]){
+                    extratoCofres[nome][dataAtual] = {
+                        data: dataAtual,
+                        saldoBase: 0,
+                        rendimento: 0,
+                        taxa: taxaEfetivaHoje
+                    };
+                }
+                extratoCofres[nome][dataAtual].saldoBase += (lote.valor - rendimentoLiquido);
+                extratoCofres[nome][dataAtual].rendimento += rendimentoLiquido;
 				}
 
 			}
@@ -1840,7 +1853,8 @@ function calcularSistema(){
 		historicoSaldo,
 		saldoCofres,
 		rendimentoCofres,
-		rendimentoHojeCofres
+		rendimentoHojeCofres,
+		extratoCofres
 	};
 }
 function preverSaldo(saldoCofres,dias){
@@ -1925,6 +1939,8 @@ function renderCofrinhos(calculo){
                 <h3 style="margin-bottom:0;">${obterNomeCofrinho(nome)}</h3>
 				${ehCofrinhoReal ? `
 				<div style="display:flex; gap:6px;">
+				    <button onclick="gerarExtratoCofrinho('${nome}')" title="Extrato em PDF"
+				        style="padding:5px 9px; font-size:12px; border-radius:8px;">📄</button>
 				    <button onclick="configurarCofrinho('${nome}')" title="Configurar rendimento"
 				        style="padding:5px 9px; font-size:12px; border-radius:8px;">⚙️</button>
 				    <button onclick="renomearCofrinho('${nome}')" title="Renomear cofrinho"
@@ -3161,7 +3177,188 @@ async function gerarPDFResumo(){
         btnPdf.textContent = "📄 Baixar Resumo Mensal";
     }
 }
+function gerarExtratoCofrinho(id){
 
+    const calculo = ultimoCalculo || calcularSistema();
+    const nome = obterNomeCofrinho(id);
+
+    const dias = Object.values(calculo.extratoCofres?.[id] || {})
+        .sort((a,b)=> a.data.localeCompare(b.data));
+
+    const movs = dados.lancamentos
+        .filter(x => x.cofrinhoId === id)
+        .sort((a,b)=> a.data.localeCompare(b.data) || (a.id - b.id));
+
+    if(dias.length === 0 && movs.length === 0){
+        alert("Esse cofrinho ainda não tem movimentações nem rendimentos");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation:"portrait", unit:"mm", format:"a4" });
+    const hoje = new Date();
+    const semana = ["dom","seg","ter","qua","qui","sex","sáb"];
+
+    const moeda = v => formatar(v).replace(/\u00a0/g," ");
+    const pct = v => (v*100).toLocaleString("pt-BR",{
+        minimumFractionDigits:4, maximumFractionDigits:4
+    }) + "%";
+
+    // ----- cabeçalho -----
+    pdf.setFillColor(15,23,42);
+    pdf.rect(0,0,210,38,"F");
+
+    pdf.setTextColor(255,255,255);
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(20);
+    pdf.text("EXTRATO DO COFRINHO",15,16);
+
+    pdf.setFontSize(13);
+    pdf.setTextColor(203,213,225);
+    pdf.text(nome,15,25);
+
+    pdf.setFontSize(10);
+    pdf.setFont("helvetica","normal");
+    pdf.text("Gerado em " + hoje.toLocaleDateString("pt-BR"),15,32);
+
+    const saldoAtual = calculo.saldoCofres?.[id] || 0;
+    const totalRend = dias.reduce((s,d)=>s+d.rendimento,0);
+
+    pdf.setTextColor(15,23,42);
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(11);
+    pdf.text(`Saldo atual: ${moeda(saldoAtual)}`,15,48);
+    pdf.text(`Rendimento acumulado: ${moeda(totalRend)}`,15,55);
+    pdf.text(`Dias com rendimento: ${dias.length}`,15,62);
+
+    let y = 76;
+
+    // ----- helpers de tabela -----
+    function cabecalhoTabela(colunas){
+        pdf.setFillColor(15,23,42);
+        pdf.rect(15,y-5,180,8,"F");
+        pdf.setTextColor(255,255,255);
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(9);
+        colunas.forEach(c => pdf.text(c.t, c.x, y, { align:c.a || "left" }));
+        y += 8;
+        pdf.setFont("helvetica","normal");
+    }
+
+    function tabela(titulo, colunas, linhas){
+
+        if(y > 250){ pdf.addPage(); y = 20; }
+
+        pdf.setFont("helvetica","bold");
+        pdf.setFontSize(13);
+        pdf.setTextColor(15,23,42);
+        pdf.text(titulo,15,y);
+        y += 9;
+
+        cabecalhoTabela(colunas);
+
+        if(linhas.length === 0){
+            pdf.setFontSize(9);
+            pdf.setTextColor(100,116,139);
+            pdf.text("Nenhum registro",17,y);
+            y += 12;
+            return;
+        }
+
+        linhas.forEach((l,i)=>{
+
+            if(y > 280){
+                pdf.addPage();
+                y = 20;
+                cabecalhoTabela(colunas);
+            }
+
+            if(i % 2 === 0){
+                pdf.setFillColor(241,245,249);
+                pdf.rect(15,y-4.5,180,6.5,"F");
+            }
+
+            pdf.setFontSize(9);
+            pdf.setTextColor(30,41,59);
+
+            colunas.forEach((c,j)=>{
+                pdf.text(String(l[j]), c.x, y, { align:c.a || "left" });
+            });
+
+            y += 6.5;
+        });
+
+        y += 10;
+    }
+
+    // ----- tabela 1: rendimento diário -----
+    let acumulado = 0;
+
+    const linhasRend = dias.map(d=>{
+        acumulado += d.rendimento;
+        const dt = new Date(d.data + "T00:00:00");
+        return [
+            formatarData(d.data),
+            semana[dt.getDay()],
+            moeda(d.saldoBase),
+            pct(d.taxa),
+            "+ " + moeda(d.rendimento),
+            moeda(acumulado)
+        ];
+    });
+
+    tabela(
+        "Rendimento diário",
+        [
+            { t:"Data",            x:17 },
+            { t:"Dia",             x:45 },
+            { t:"Saldo rendendo",  x:100, a:"right" },
+            { t:"Taxa bruta/dia",  x:130, a:"right" },
+            { t:"Rendimento (líq.)", x:165, a:"right" },
+            { t:"Acumulado",       x:193, a:"right" }
+        ],
+        linhasRend
+    );
+
+    // ----- tabela 2: movimentações -----
+    const linhasMov = movs.map(m => [
+        formatarData(m.data),
+        m.tipo === "entrada" ? "Depósito" : "Retirada",
+        String(m.descricao || "-").substring(0,55),
+        (m.tipo === "entrada" ? "+ " : "- ") + moeda(m.valor)
+    ]);
+
+    tabela(
+        "Movimentações do cofrinho",
+        [
+            { t:"Data",      x:17 },
+            { t:"Tipo",      x:45 },
+            { t:"Descrição", x:75 },
+            { t:"Valor",     x:193, a:"right" }
+        ],
+        linhasMov
+    );
+
+    // ----- rodapé -----
+    const totalPages = pdf.internal.getNumberOfPages();
+    for(let i=1; i<=totalPages; i++){
+        pdf.setPage(i);
+        pdf.setDrawColor(226,232,240);
+        pdf.line(15,285,195,285);
+        pdf.setFontSize(9);
+        pdf.setFont("helvetica","normal");
+        pdf.setTextColor(148,163,184);
+        pdf.text("Cofrinho Inteligente PRO",15,291);
+        pdf.text(`Página ${i}/${totalPages}`,195,291,{ align:"right" });
+    }
+
+    const nomeArquivo = nome.replace(/[^\w\-]+/g,"_");
+    pdf.save(
+        `Extrato-${nomeArquivo}-${hoje.toISOString().split("T")[0]}.pdf`
+    );
+}
+
+window.gerarExtratoCofrinho = gerarExtratoCofrinho;
 window.gerarPDFResumo = gerarPDFResumo;
 
 document.getElementById("data").value =
