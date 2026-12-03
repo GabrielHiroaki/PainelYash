@@ -10,562 +10,158 @@
 		<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 		<style>
 			:root {
-				--bg: #0b0d11;
-				--bg-panel: #14171e;
-				--bg-panel-2: #1a1e26;
-				--line: #262b35;
-				--line-soft: #1c212a;
-				--text: #eef0f3;
-				--text-dim: #838a99;
-				--text-faint: #545b69;
-				--teal: #2dd4bf;
-				--teal-dim: #2dd4bf22;
-				--amber: #f5a623;
-				--amber-dim: #f5a62322;
-				--red: #ff5c5c;
-				--red-dim: #ff5c5c22;
+				--bg: #0b0d11; --bg-panel: #14171e; --bg-panel-2: #1a1e26;
+				--line: #262b35; --line-soft: #1c212a;
+				--text: #eef0f3; --text-dim: #838a99; --text-faint: #545b69;
+				--teal: #2dd4bf; --teal-dim: #2dd4bf22;
+				--amber: #f5a623; --amber-dim: #f5a62322;
+				--red: #ff5c5c; --red-dim: #ff5c5c22;
 				--radius: 14px;
 			}
-
 			* { box-sizing: border-box; }
-
 			body {
 				font-family: 'Inter', Arial, sans-serif;
-				background:
-					radial-gradient(ellipse 900px 500px at 50% -10%, #1a2028 0%, transparent 60%),
-					var(--bg);
-				color: var(--text);
-				margin: 0;
-				padding: 0 0 60px 0;
-				-webkit-font-smoothing: antialiased;
+				background: radial-gradient(ellipse 900px 500px at 50% -10%, #1a2028 0%, transparent 60%), var(--bg);
+				color: var(--text); margin: 0; padding: 0 0 60px 0; -webkit-font-smoothing: antialiased;
 			}
+			.container { max-width: 980px; margin: auto; padding: 0 20px; }
 
-			.display {
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				letter-spacing: 0.02em;
-			}
-
-			.mono {
-				font-family: 'Space Mono', monospace;
-			}
-
-			.container {
-				max-width: 980px;
-				margin: auto;
-				padding: 0 20px;
-			}
-
-			/* ---------- topo: régua estilo painel ---------- */
-			.dash-header {
-				background: linear-gradient(180deg, #12151b 0%, #0b0d11 100%);
-				border-bottom: 1px solid var(--line);
-				padding: 22px 20px 18px 20px;
-				margin-bottom: 28px;
-			}
-			.dash-header-inner {
-				max-width: 980px;
-				margin: auto;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-			}
-			.brand {
-				display: flex;
-				align-items: baseline;
-				gap: 10px;
-			}
-			.brand-mark {
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				font-size: 22px;
-				letter-spacing: 0.04em;
-				text-transform: uppercase;
-			}
+			.dash-header { background: linear-gradient(180deg, #12151b 0%, #0b0d11 100%); border-bottom: 1px solid var(--line); padding: 22px 20px 18px 20px; margin-bottom: 28px; }
+			.dash-header-inner { max-width: 980px; margin: auto; display: flex; align-items: center; justify-content: space-between; }
+			.brand { display: flex; align-items: baseline; gap: 10px; }
+			.brand-mark { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase; }
 			.brand-mark span { color: var(--teal); }
-			.brand-sub {
-				font-size: 11px;
-				color: var(--text-faint);
-				text-transform: uppercase;
-				letter-spacing: 0.12em;
-			}
-			.telltale {
-				display: flex;
-				align-items: center;
-				gap: 7px;
-				font-size: 11px;
-				text-transform: uppercase;
-				letter-spacing: 0.08em;
-				color: var(--teal);
-				background: var(--teal-dim);
-				border: 1px solid #2dd4bf3d;
-				padding: 6px 12px;
-				border-radius: 999px;
-			}
-			.telltale i {
-				width: 6px; height: 6px;
-				border-radius: 50%;
-				background: var(--teal);
-				box-shadow: 0 0 8px 1px var(--teal);
-				display: inline-block;
-			}
+			.brand-sub { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.12em; }
+			.telltale { display: flex; align-items: center; gap: 7px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); background: var(--teal-dim); border: 1px solid #2dd4bf3d; padding: 6px 12px; border-radius: 999px; }
+			.telltale i { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px 1px var(--teal); display: inline-block; }
 
-			/* ---------- cards genéricos ---------- */
-			.card {
-				background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-panel-2) 100%);
-				border: 1px solid var(--line);
-				border-radius: var(--radius);
-				padding: 22px;
-				margin-bottom: 20px;
-			}
-			.card-title {
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				font-size: 15px;
-				text-transform: uppercase;
-				letter-spacing: 0.08em;
-				color: var(--text-dim);
-				margin: 0 0 16px 0;
-				display: flex;
-				align-items: center;
-				gap: 8px;
-			}
-			.card-title .dot {
-				width: 7px; height: 7px;
-				border-radius: 2px;
-				background: var(--amber);
-				display: inline-block;
-				transform: rotate(45deg);
-			}
+			.card { background: linear-gradient(180deg, var(--bg-panel) 0%, var(--bg-panel-2) 100%); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+			.card-title { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin: 0 0 16px 0; display: flex; align-items: center; gap: 8px; }
+			.card-title .dot { width: 7px; height: 7px; border-radius: 2px; background: var(--amber); display: inline-block; transform: rotate(45deg); }
+			.card-title .periodo-label { color: var(--teal); }
 
-			/* ---------- formulário: ficha de abastecimento ---------- */
-			.ticket {
-				position: relative;
-			}
-			.form-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-				gap: 14px;
-			}
+			.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
 			.input-group { display: flex; flex-direction: column; }
-			.input-group label {
-				font-size: 10px;
-				color: var(--text-faint);
-				text-transform: uppercase;
-				letter-spacing: 0.1em;
-				margin-bottom: 7px;
-			}
+			.input-group label { font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 7px; }
 			.input-group input, .input-group select {
-				background: #0d0f14;
-				border: 1px solid var(--line);
-				color: var(--text);
-				padding: 11px 12px;
-				border-radius: 8px;
-				outline: none;
-				font-family: 'Space Mono', monospace;
-				font-size: 14px;
-				transition: border-color 0.15s, box-shadow 0.15s;
+				background: #0d0f14; border: 1px solid var(--line); color: var(--text); padding: 11px 12px; border-radius: 8px; outline: none;
+				font-family: 'Space Mono', monospace; font-size: 14px; transition: border-color 0.15s, box-shadow 0.15s; min-width: 0;
 			}
 			.input-group select { font-family: 'Inter', sans-serif; }
-			.input-group input:focus, .input-group select:focus {
-				border-color: var(--teal);
-				box-shadow: 0 0 0 3px var(--teal-dim);
-			}
+			.input-group input:focus, .input-group select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim); }
+			.input-group.wide { grid-column: span 2; }
+			.input-group input[type=text] { font-family: 'Inter', sans-serif; }
+			.hidden { display: none !important; }
 
-			.form-footer {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				margin-top: 18px;
-				flex-wrap: wrap;
-				gap: 12px;
-				padding-top: 16px;
-				border-top: 1px dashed var(--line);
-			}
-			.check {
-				display: flex;
-				align-items: center;
-				cursor: pointer;
-				gap: 9px;
-				font-size: 13px;
-				color: var(--text-dim);
-			}
+			.form-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 12px; padding-top: 16px; border-top: 1px dashed var(--line); }
+			.check { display: flex; align-items: center; cursor: pointer; gap: 9px; font-size: 13px; color: var(--text-dim); }
 			.check input { display: none; }
-			.check span {
-				width: 18px; height: 18px;
-				border-radius: 5px;
-				border: 1px solid var(--line);
-				background: #0d0f14;
-				position: relative;
-				flex-shrink: 0;
-			}
+			.check span { width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); background: #0d0f14; position: relative; flex-shrink: 0; }
 			.check input:checked + span { background: var(--teal); border-color: var(--teal); }
-			.check input:checked + span::after {
-				content: "✓";
-				position: absolute; top: -1px; left: 3px;
-				color: #06110f; font-size: 12px; font-weight: bold;
-			}
+			.check input:checked + span::after { content: "✓"; position: absolute; top: -1px; left: 3px; color: #06110f; font-size: 12px; font-weight: bold; }
 
-			.acoes { display: flex; gap: 10px; }
-			button {
-				padding: 11px 18px;
-				border-radius: 8px;
-				border: none;
-				cursor: pointer;
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				font-size: 13px;
-				text-transform: uppercase;
-				letter-spacing: 0.06em;
-				transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
-			}
+			.acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+			button { padding: 11px 18px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; transition: transform 0.12s, box-shadow 0.12s, filter 0.12s; }
 			button:hover { transform: translateY(-1px); filter: brightness(1.08); }
 			button:active { transform: translateY(0); }
-			#btnAdicionar {
-				background: var(--teal);
-				color: #06110f;
-				box-shadow: 0 4px 14px var(--teal-dim);
-			}
-			.reset {
-				background: transparent;
-				color: var(--red);
-				border: 1px solid #ff5c5c4d;
-			}
+			#btnAdicionar, #btnAdicionarDesp { background: var(--teal); color: #06110f; box-shadow: 0 4px 14px var(--teal-dim); }
+			#btnAdicionarDesp { background: var(--amber); box-shadow: 0 4px 14px var(--amber-dim); }
+			.reset { background: transparent; color: var(--red); border: 1px solid #ff5c5c4d; }
 			.reset:hover { background: var(--red-dim); }
+			.btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--line); }
 
-			/* ---------- período ---------- */
 			.periodo-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: stretch; }
-			.periodo-row select, .periodo-row input {
-				background: #0d0f14;
-				border: 1px solid var(--line);
-				color: var(--text);
-				padding: 11px 12px;
-				border-radius: 8px;
-				outline: none;
-				font-family: 'Inter', sans-serif;
-				font-size: 14px;
-			}
-			.periodo-row select:focus, .periodo-row input:focus {
-				border-color: var(--teal);
-				box-shadow: 0 0 0 3px var(--teal-dim);
-			}
-			.btn-pdf {
-				background: var(--bg-panel-2);
-				color: var(--amber);
-				border: 1px solid #f5a6234d;
-			}
+			.periodo-row select, .periodo-row input { background: #0d0f14; border: 1px solid var(--line); color: var(--text); padding: 11px 12px; border-radius: 8px; outline: none; font-family: 'Inter', sans-serif; font-size: 14px; }
+			.periodo-row select:focus, .periodo-row input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px var(--teal-dim); }
+			.btn-pdf { background: var(--bg-panel-2); color: var(--amber); border: 1px solid #f5a6234d; }
 			.btn-pdf:hover { background: var(--amber-dim); }
 
-			/* ---------- painel resumo: velocímetro + lcd tiles ---------- */
-			.resumo-titulo-row {
-				display: flex;
-				justify-content: space-between;
-				align-items: baseline;
-				margin-bottom: 18px;
-				flex-wrap: wrap;
-				gap: 6px;
-			}
-			.resumo-titulo-row h2 {
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				font-size: 20px;
-				text-transform: uppercase;
-				letter-spacing: 0.05em;
-				margin: 0;
-			}
-			.resumo-titulo-row .periodo-label {
-				color: var(--teal);
-			}
-			.status-line {
-				font-family: 'Space Mono', monospace;
-				font-size: 12px;
-				color: var(--text-faint);
-			}
+			.resumo-titulo-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; flex-wrap: wrap; gap: 6px; }
+			.resumo-titulo-row h2 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; }
+			.resumo-titulo-row .periodo-label { color: var(--teal); }
 
-			.painel {
-				display: grid;
-				grid-template-columns: 220px 1fr;
-				gap: 26px;
-				align-items: center;
-			}
-			@media (max-width: 640px) {
-				.painel { grid-template-columns: 1fr; }
-			}
+			.painel { display: grid; grid-template-columns: 220px 1fr; gap: 26px; align-items: center; }
+			@media (max-width: 640px) { .painel { grid-template-columns: 1fr; } .input-group.wide { grid-column: span 1; } }
 
-			/* gauge circular - sinal da marca */
-			.gauge-wrap {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-			}
-			.fuel-ring {
-				--fuel-pct: 0;
-				width: 190px;
-				height: 190px;
-				border-radius: 50%;
-				background: conic-gradient(
-					var(--teal) calc(var(--fuel-pct) * 1%),
-					var(--line-soft) 0
-				);
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				position: relative;
-				box-shadow: 0 0 0 1px var(--line), inset 0 0 30px rgba(0,0,0,0.4);
-				transition: background 0.6s ease;
-			}
-			.fuel-ring::before {
-				content: "";
-				position: absolute;
-				width: 156px; height: 156px;
-				border-radius: 50%;
-				background: radial-gradient(circle at 40% 30%, #171b22, #0c0e12 75%);
-				box-shadow: inset 0 0 12px rgba(0,0,0,0.6);
-			}
-			.fuel-ring-inner {
-				position: relative;
-				text-align: center;
-				z-index: 1;
-			}
-			.fuel-ring-inner strong {
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				font-size: 40px;
-				line-height: 1;
-				color: var(--text);
-				display: block;
-			}
-			.fuel-ring-inner small {
-				display: block;
-				font-size: 10px;
-				color: var(--text-faint);
-				text-transform: uppercase;
-				letter-spacing: 0.1em;
-				margin-top: 6px;
-			}
-			.gauge-caption {
-				margin-top: 12px;
-				font-size: 11px;
-				color: var(--text-faint);
-				text-transform: uppercase;
-				letter-spacing: 0.08em;
-			}
+			.gauge-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+			.fuel-ring { --fuel-pct: 0; width: 190px; height: 190px; border-radius: 50%; background: conic-gradient(var(--teal) calc(var(--fuel-pct) * 1%), var(--line-soft) 0); display: flex; align-items: center; justify-content: center; position: relative; box-shadow: 0 0 0 1px var(--line), inset 0 0 30px rgba(0,0,0,0.4); transition: background 0.6s ease; }
+			.fuel-ring::before { content: ""; position: absolute; width: 156px; height: 156px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #171b22, #0c0e12 75%); box-shadow: inset 0 0 12px rgba(0,0,0,0.6); }
+			.fuel-ring-inner { position: relative; text-align: center; z-index: 1; }
+			.fuel-ring-inner strong { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 40px; line-height: 1; color: var(--text); display: block; }
+			.fuel-ring-inner small { display: block; font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 6px; }
+			.gauge-caption { margin-top: 12px; font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; }
 
-			/* tiles LCD estilo computador de bordo */
-			.lcd-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-				gap: 12px;
-			}
-			.lcd {
-				background: #0d0f14;
-				border: 1px solid var(--line-soft);
-				border-radius: 10px;
-				padding: 14px 14px;
-				position: relative;
-				overflow: hidden;
-			}
-			.lcd span {
-				display: block;
-				font-size: 10px;
-				color: var(--text-faint);
-				text-transform: uppercase;
-				letter-spacing: 0.08em;
-				margin-bottom: 6px;
-			}
-			.lcd strong {
-				font-family: 'Space Mono', monospace;
-				font-size: 19px;
-				color: var(--teal);
-				font-weight: 700;
-				display: block;
-				line-height: 1.15;
-			}
+			.lcd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+			.lcd { background: #0d0f14; border: 1px solid var(--line-soft); border-radius: 10px; padding: 14px 14px; position: relative; overflow: hidden; }
+			.lcd span { display: block; font-size: 10px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+			.lcd strong { font-family: 'Space Mono', monospace; font-size: 19px; color: var(--teal); font-weight: 700; display: block; line-height: 1.15; }
 			.lcd strong.wrap-text { font-size: 15px; }
-			.lcd small {
-				font-size: 10px;
-				color: var(--text-faint);
-			}
-			.lcd.destaque {
-				border-color: #f5a62355;
-				background: linear-gradient(180deg, #1a160c 0%, #0d0f14 100%);
-			}
+			.lcd small { font-size: 10px; color: var(--text-faint); }
+			.lcd.destaque { border-color: #f5a62355; background: linear-gradient(180deg, #1a160c 0%, #0d0f14 100%); }
 			.lcd.destaque strong { color: var(--amber); }
+			.lcd.total { border-color: #2dd4bf66; background: linear-gradient(180deg, #0c1a19 0%, #0d0f14 100%); }
+			.lcd.total strong { font-size: 22px; }
 
-			.extra-row {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				margin-top: 20px;
-				padding-top: 16px;
-				border-top: 1px solid var(--line-soft);
-				flex-wrap: wrap;
-				gap: 10px;
-			}
-			.melhor-pior {
-				font-size: 13px;
-				color: var(--text-dim);
-				font-family: 'Space Mono', monospace;
-			}
+			.extra-row { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); flex-wrap: wrap; gap: 10px; }
+			.melhor-pior { font-size: 13px; color: var(--text-dim); font-family: 'Space Mono', monospace; }
 			.melhor-pior b.g { color: var(--teal); }
 			.melhor-pior b.r { color: var(--red); }
-			.status-badge {
-				font-family: 'Rajdhani', sans-serif;
-				font-weight: 700;
-				font-size: 15px;
-				letter-spacing: 0.04em;
-			}
+			.status-badge { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
 			.alert { color: var(--red); font-weight: 600; font-size: 13px; }
 
-			/* ---------- gráfico ---------- */
+			/* visão geral: barras por categoria */
+			.cat-list { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 10px; }
+			.cat-row { display: grid; grid-template-columns: 140px 1fr 150px; gap: 12px; align-items: center; font-size: 12px; }
+			.cat-name { color: var(--text-dim); }
+			.cat-bar { height: 8px; background: var(--line-soft); border-radius: 99px; overflow: hidden; }
+			.cat-bar i { display: block; height: 100%; border-radius: 99px; background: var(--amber); }
+			.cat-bar i.comb { background: var(--teal); }
+			.cat-val { font-family: 'Space Mono', monospace; text-align: right; color: var(--text); }
+			.cat-val small { color: var(--text-faint); margin-left: 6px; }
+			@media (max-width: 640px) { .cat-row { grid-template-columns: 90px 1fr 110px; } }
+
 			canvas { max-width: 100%; }
 
-			/* ---------- tabela: ficha de manutenção ---------- */
 			.table-scroll { overflow-x: auto; }
-			.modern {
-				width: 100%;
-				border-collapse: collapse;
-				min-width: 640px;
-			}
-			.modern thead th {
-				padding: 10px 12px;
-				font-size: 10px;
-				color: var(--text-faint);
-				font-weight: 600;
-				text-transform: uppercase;
-				letter-spacing: 0.08em;
-				text-align: left;
-				border-bottom: 1px solid var(--line);
-			}
-			.modern td {
-				padding: 12px;
-				font-size: 13px;
-				font-family: 'Space Mono', monospace;
-				border-bottom: 1px solid var(--line-soft);
-				color: var(--text-dim);
-			}
+			.modern { width: 100%; border-collapse: collapse; min-width: 640px; }
+			.modern thead th { padding: 10px 12px; font-size: 10px; color: var(--text-faint); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; text-align: left; border-bottom: 1px solid var(--line); }
+			.modern td { padding: 12px; font-size: 13px; font-family: 'Space Mono', monospace; border-bottom: 1px solid var(--line-soft); color: var(--text-dim); }
 			.modern tbody tr { transition: background 0.15s; }
 			.modern tbody tr:hover { background: #12151b; }
 			.td-km { color: var(--text); font-weight: 700; }
 			.td-consumo { color: var(--teal); }
 			.td-custo { color: var(--amber); }
-			.fuel-chip {
-				display: inline-flex;
-				align-items: center;
-				gap: 6px;
-				font-family: 'Inter', sans-serif;
-				font-size: 12px;
-			}
-			.fuel-chip i {
-				width: 8px; height: 8px;
-				border-radius: 50%;
-				display: inline-block;
-			}
+			.td-desc { font-family: 'Inter', sans-serif !important; color: var(--text) !important; }
+			.fuel-chip { display: inline-flex; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 12px; }
+			.fuel-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 			.fuel-chip.comum i { background: #5b9bd5; }
 			.fuel-chip.aditivada i { background: var(--teal); }
+			.fuel-chip.cat i { background: var(--amber); }
 			.modern .acoes-cell { display: flex; gap: 6px; }
-			.icon-btn {
-				background: transparent;
-				border: 1px solid var(--line);
-				color: var(--text-dim);
-				padding: 6px 9px;
-				font-size: 12px;
-			}
+			.icon-btn { background: transparent; border: 1px solid var(--line); color: var(--text-dim); padding: 6px 9px; font-size: 12px; }
 			.icon-btn:hover { border-color: var(--teal); color: var(--teal); background: transparent; }
 
-			/* ---------- estado vazio ---------- */
-			.empty-state {
-				text-align: center;
-				padding: 50px 20px;
-				color: var(--text-faint);
-			}
-			.empty-state .icone {
-				width: 46px; height: 46px;
-				margin: 0 auto 14px auto;
-				border-radius: 50%;
-				border: 1px solid var(--line);
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				font-size: 18px;
-				color: var(--teal);
-			}
+			.tabela-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+			.tabela-head .card-title { margin: 0; }
+
+			.empty-state { text-align: center; padding: 50px 20px; color: var(--text-faint); }
+			.empty-state .icone { width: 46px; height: 46px; margin: 0 auto 14px auto; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--teal); }
 			.empty-state p { margin: 4px 0; }
 			.empty-state p strong { color: var(--text-dim); font-family: 'Rajdhani', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; }
 
-			/* ---------- loading ---------- */
-			#loadingOverlay {
-				position: fixed;
-				inset: 0;
-				background: var(--bg);
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				gap: 16px;
-				z-index: 9999;
-				transition: opacity 0.3s ease;
-			}
-			.spinner-ring {
-				width: 46px; height: 46px;
-				border-radius: 50%;
-				background: conic-gradient(var(--teal) 0deg, var(--line-soft) 0deg);
-				display: flex; align-items: center; justify-content: center;
-				animation: girar 1s linear infinite;
-			}
-			.spinner-ring::before {
-				content: "";
-				width: 34px; height: 34px;
-				border-radius: 50%;
-				background: var(--bg);
-			}
+			#loadingOverlay { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 9999; transition: opacity 0.3s ease; }
+			.spinner-ring { width: 46px; height: 46px; border-radius: 50%; background: conic-gradient(var(--teal) 0deg, var(--line-soft) 0deg); display: flex; align-items: center; justify-content: center; animation: girar 1s linear infinite; }
+			.spinner-ring::before { content: ""; width: 34px; height: 34px; border-radius: 50%; background: var(--bg); }
 			@keyframes girar { to { transform: rotate(360deg); } }
-			#loadingOverlay span {
-				color: var(--text-faint);
-				font-size: 11px;
-				text-transform: uppercase;
-				letter-spacing: 0.12em;
-				font-family: 'Rajdhani', sans-serif;
-			}
+			#loadingOverlay span { color: var(--text-faint); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; font-family: 'Rajdhani', sans-serif; }
 
-			/* ---------- toast / modal ---------- */
-			#toastContainer {
-				position: fixed;
-				top: 16px; left: 50%;
-				transform: translateX(-50%);
-				display: flex; flex-direction: column; gap: 10px;
-				z-index: 10000; width: 90%; max-width: 420px;
-			}
-			.toast {
-				background: var(--bg-panel);
-				border: 1px solid var(--line);
-				border-left: 3px solid var(--teal);
-				color: var(--text);
-				padding: 12px 16px;
-				border-radius: 8px;
-				box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-				font-size: 13px;
-				animation: entrarToast 0.25s ease;
-			}
+			#toastContainer { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 10000; width: 90%; max-width: 420px; }
+			.toast { background: var(--bg-panel); border: 1px solid var(--line); border-left: 3px solid var(--teal); color: var(--text); padding: 12px 16px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); font-size: 13px; animation: entrarToast 0.25s ease; }
 			.toast.erro { border-left-color: var(--red); }
 			@keyframes entrarToast { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-			.modal-backdrop {
-				position: fixed; inset: 0;
-				background: rgba(5,7,10,0.75);
-				backdrop-filter: blur(4px);
-				display: flex; align-items: center; justify-content: center;
-				z-index: 10000;
-			}
-			.modal-box {
-				background: var(--bg-panel);
-				border: 1px solid var(--line);
-				border-radius: 12px;
-				padding: 26px;
-				width: 90%; max-width: 340px;
-				text-align: center;
-			}
+			.modal-backdrop { position: fixed; inset: 0; background: rgba(5,7,10,0.75); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; }
+			.modal-box { background: var(--bg-panel); border: 1px solid var(--line); border-radius: 12px; padding: 26px; width: 90%; max-width: 340px; text-align: center; }
 			.modal-box p { margin: 0 0 20px 0; font-size: 14px; color: var(--text); }
 			.modal-acoes { display: flex; gap: 10px; }
 			.modal-acoes button { flex: 1; }
@@ -593,26 +189,15 @@
 
 		<div class="container">
 
+			<!-- ===== NOVO ABASTECIMENTO ===== -->
 			<div class="card ticket">
 				<h3 class="card-title"><span class="dot"></span>Novo abastecimento</h3>
 
 				<div class="form-grid">
-					<div class="input-group">
-						<label>Data</label>
-						<input type="date" id="data">
-					</div>
-					<div class="input-group">
-						<label>Km atual</label>
-						<input type="number" step="0.1" id="km" placeholder="0.0">
-					</div>
-					<div class="input-group">
-						<label>Litros</label>
-						<input type="number" step="0.1" id="litros" placeholder="0.0">
-					</div>
-					<div class="input-group">
-						<label>R$ por litro</label>
-						<input type="number" step="0.01" id="valor" placeholder="0.00">
-					</div>
+					<div class="input-group"><label>Data</label><input type="date" id="data"></div>
+					<div class="input-group"><label>Km atual</label><input type="number" step="0.1" id="km" placeholder="0.0"></div>
+					<div class="input-group"><label>Litros</label><input type="number" step="0.1" id="litros" placeholder="0.0"></div>
+					<div class="input-group"><label>R$ por litro</label><input type="number" step="0.01" id="valor" placeholder="0.00"></div>
 					<div class="input-group">
 						<label>Combustível</label>
 						<select id="tipoCombustivel">
@@ -628,14 +213,39 @@
 						<span></span>
 						Tanque cheio
 					</label>
-
 					<div class="acoes">
 						<button id="btnAdicionar" onclick="adicionar()">Adicionar</button>
-						<button class="reset" onclick="resetar()">Resetar tudo</button>
+						<button class="reset" onclick="resetar()">Resetar abastecimentos</button>
 					</div>
 				</div>
 			</div>
 
+			<!-- ===== NOVA DESPESA ===== -->
+			<div class="card" id="cardDespesa">
+				<h3 class="card-title"><span class="dot"></span>Nova despesa do veículo</h3>
+
+				<div class="form-grid">
+					<div class="input-group"><label>Data</label><input type="date" id="dpData"></div>
+					<div class="input-group">
+						<label>Categoria</label>
+						<select id="dpCategoria"></select>
+					</div>
+					<div class="input-group wide"><label>Descrição (opcional)</label><input type="text" id="dpDescricao" placeholder="Ex.: Parcela 1/3, troca de óleo, pastilhas..."></div>
+					<div class="input-group"><label>Valor pago (R$)</label><input type="number" step="0.01" id="dpValor" placeholder="0.00"></div>
+					<div class="input-group"><label>Km (opcional)</label><input type="number" step="1" id="dpKm" placeholder="0"></div>
+					<div class="input-group" id="grpProxRev"><label>Próxima revisão (km)</label><input type="number" step="1" id="dpProxKm" placeholder="Ex.: 20000"></div>
+				</div>
+
+				<div class="form-footer">
+					<span style="font-size:12px;color:var(--text-faint)">IPVA, seguro, franquia, revisão, manutenção, multas e outros gastos.</span>
+					<div class="acoes">
+						<button id="btnAdicionarDesp" onclick="adicionarDespesa()">Adicionar despesa</button>
+						<button class="btn-ghost hidden" id="btnCancelarDesp" onclick="cancelarEdicaoDespesa()">Cancelar</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- ===== PERÍODO ===== -->
 			<div class="card">
 				<h3 class="card-title"><span class="dot"></span>Período</h3>
 				<div class="periodo-row">
@@ -658,9 +268,26 @@
 				</div>
 			</div>
 
+			<!-- ===== VISÃO GERAL DE GASTOS ===== -->
 			<div class="card">
 				<div class="resumo-titulo-row">
-					<h2>Resumo <span class="periodo-label" id="periodo"></span></h2>
+					<h2>Visão geral de gastos <span class="periodo-label" id="anoGeral"></span></h2>
+				</div>
+				<div class="lcd-grid">
+					<div class="lcd total"><span>Total do ano</span><strong id="vgTotalAno">-</strong><small>combustível + despesas</small></div>
+					<div class="lcd"><span>Combustível (ano)</span><strong id="vgCombAno">-</strong></div>
+					<div class="lcd"><span>Outras despesas (ano)</span><strong id="vgOutrasAno">-</strong></div>
+					<div class="lcd"><span>Total no mês</span><strong id="vgTotalMes">-</strong><small id="vgMesLabel"></small></div>
+					<div class="lcd"><span>Custo total por km</span><strong id="vgCustoKm">-</strong><small>no ano</small></div>
+					<div class="lcd destaque"><span>Próxima revisão</span><strong id="vgRevisao" class="wrap-text">-</strong><small id="vgRevisaoTxt"></small></div>
+				</div>
+				<div class="cat-list" id="catList"></div>
+			</div>
+
+			<!-- ===== RESUMO COMBUSTÍVEL ===== -->
+			<div class="card">
+				<div class="resumo-titulo-row">
+					<h2>Combustível <span class="periodo-label" id="periodo"></span></h2>
 				</div>
 
 				<div class="painel">
@@ -675,39 +302,13 @@
 					</div>
 
 					<div class="lcd-grid">
-						<div class="lcd">
-							<span>Média</span>
-							<strong id="media">-</strong>
-							<small>km/l</small>
-						</div>
-						<div class="lcd">
-							<span>Km por dia</span>
-							<strong id="kmDia">-</strong>
-							<small>km/dia</small>
-						</div>
-						<div class="lcd">
-							<span>Litros no mês</span>
-							<strong id="litrosMes">-</strong>
-							<small>litros</small>
-						</div>
-						<div class="lcd">
-							<span>Gasto no mês</span>
-							<strong id="gastoMes">-</strong>
-						</div>
-						<div class="lcd">
-							<span>Custo por dia</span>
-							<strong id="custoDia">-</strong>
-						</div>
-						<div class="lcd destaque">
-							<span>Próximo abastecimento</span>
-							<strong id="previsao" class="wrap-text">-</strong>
-							<small>estimativa</small>
-						</div>
-						<div class="lcd destaque">
-							<span>Próxima aditivada</span>
-							<strong id="cardAditivada">-</strong>
-							<small id="textoAditivada"></small>
-						</div>
+						<div class="lcd"><span>Média</span><strong id="media">-</strong><small>km/l</small></div>
+						<div class="lcd"><span>Km por dia</span><strong id="kmDia">-</strong><small>km/dia</small></div>
+						<div class="lcd"><span>Litros no mês</span><strong id="litrosMes">-</strong><small>litros</small></div>
+						<div class="lcd"><span>Combustível no mês</span><strong id="gastoMes">-</strong></div>
+						<div class="lcd"><span>Custo por dia</span><strong id="custoDia">-</strong></div>
+						<div class="lcd destaque"><span>Próximo abastecimento</span><strong id="previsao" class="wrap-text">-</strong><small>estimativa</small></div>
+						<div class="lcd destaque"><span>Próxima aditivada</span><strong id="cardAditivada">-</strong><small id="textoAditivada"></small></div>
 					</div>
 				</div>
 
@@ -725,21 +326,14 @@
 				<canvas id="grafico"></canvas>
 			</div>
 
+			<!-- ===== HISTÓRICO DE ABASTECIMENTOS ===== -->
 			<div class="card">
-				<h3 class="card-title"><span class="dot"></span>Histórico</h3>
+				<h3 class="card-title"><span class="dot"></span>Histórico de abastecimentos</h3>
 				<div id="tabelaWrapper" class="table-scroll">
 					<table class="modern">
 						<thead>
 							<tr>
-								<th>Data</th>
-								<th>Km</th>
-								<th>Rodados</th>
-								<th>Dias</th>
-								<th>Litros</th>
-								<th>Combustível</th>
-								<th>Km/l</th>
-								<th>R$/km</th>
-								<th></th>
+								<th>Data</th><th>Km</th><th>Rodados</th><th>Dias</th><th>Litros</th><th>Combustível</th><th>Km/l</th><th>R$/km</th><th></th>
 							</tr>
 						</thead>
 						<tbody id="tabela"></tbody>
@@ -749,6 +343,31 @@
 					<div class="icone">⛽</div>
 					<p><strong>Nenhum abastecimento neste período</strong></p>
 					<p>Adicione um registro acima para começar a acompanhar seu consumo.</p>
+				</div>
+			</div>
+
+			<!-- ===== HISTÓRICO DE DESPESAS ===== -->
+			<div class="card">
+				<div class="tabela-head">
+					<h3 class="card-title"><span class="dot"></span>Despesas do veículo <span class="periodo-label" id="periodoDesp"></span></h3>
+					<label class="check">
+						<input type="checkbox" id="verAnoTodo" checked>
+						<span></span>
+						Ver ano inteiro
+					</label>
+				</div>
+				<div id="tabelaDespWrapper" class="table-scroll">
+					<table class="modern">
+						<thead>
+							<tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Km</th><th>Valor</th><th></th></tr>
+						</thead>
+						<tbody id="tabelaDesp"></tbody>
+					</table>
+				</div>
+				<div id="emptyDesp" class="empty-state" style="display:none;">
+					<div class="icone">🧾</div>
+					<p><strong>Nenhuma despesa neste período</strong></p>
+					<p>Cadastre IPVA, seguro, franquia, revisão e outros gastos acima.</p>
 				</div>
 			</div>
 		</div>
@@ -779,16 +398,40 @@
 			window.editar = editar;
 			window.resetar = resetar;
 			window.atualizar = atualizar;
+			window.adicionarDespesa = adicionarDespesa;
+			window.editarDespesa = editarDespesa;
+			window.excluirDespesa = excluirDespesa;
+			window.cancelarEdicaoDespesa = cancelarEdicaoDespesa;
 
 			const CAPACIDADE_TANQUE = 38;
 
+			// ---------- categorias de despesas ----------
+			const CATEGORIAS = {
+				ipva: "IPVA",
+				licenciamento: "Licenciamento",
+				seguro: "Seguro",
+				franquia: "Franquia do seguro",
+				revisao: "Revisão",
+				manutencao: "Manutenção / Peças",
+				pneus: "Pneus",
+				multa: "Multas",
+				estacionamento: "Estacionamento / Pedágio",
+				lavagem: "Lavagem / Estética",
+				outros: "Outros"
+			};
+
 			let historico = [];
+			let despesas = [];
 			let tanqueAtual = parseFloat(localStorage.getItem("tanqueAtual")) || 0;
 			let chart;
-			let editandoId = null; // guarda o ID do documento (evita editar o registro errado se a lista reordenar)
+			let editandoId = null;
+			let editandoDespId = null;
 			let primeiraCarga = true;
+			let carregouAbast = false, carregouDesp = false;
 
-			// ---------- Toast (substitui alert) ----------
+			const brl = (v) => (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+			const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
 			function toast(msg, tipo = "ok") {
 				const container = document.getElementById("toastContainer");
 				const el = document.createElement("div");
@@ -802,7 +445,6 @@
 				}, 3000);
 			}
 
-			// ---------- Modal de confirmação (substitui confirm) ----------
 			function confirmarAcao(mensagem) {
 				return new Promise((resolve) => {
 					const backdrop = document.createElement("div");
@@ -817,7 +459,6 @@
 						</div>
 					`;
 					document.body.appendChild(backdrop);
-
 					backdrop.querySelector("#modalCancelar").onclick = () => { backdrop.remove(); resolve(false); };
 					backdrop.querySelector("#modalConfirmar").onclick = () => { backdrop.remove(); resolve(true); };
 				});
@@ -827,6 +468,15 @@
 				if (!valor) return new Date();
 				const [ano, mes, dia] = valor.split("-");
 				return new Date(ano, mes - 1, dia);
+			}
+
+			function fimCarregamento() {
+				if (primeiraCarga && carregouAbast && carregouDesp) {
+					primeiraCarga = false;
+					const overlay = document.getElementById("loadingOverlay");
+					overlay.style.opacity = "0";
+					setTimeout(() => overlay.remove(), 300);
+				}
 			}
 
 			function carregarDados() {
@@ -840,20 +490,33 @@
 					recalcularTanque();
 					atualizar();
 
-					if (primeiraCarga) {
-						primeiraCarga = false;
-						const overlay = document.getElementById("loadingOverlay");
-						overlay.style.opacity = "0";
-						setTimeout(() => overlay.remove(), 300);
-					}
+					carregouAbast = true;
+					fimCarregamento();
 				}, (erro) => {
 					console.error(erro);
 					toast("Erro ao carregar dados do Firebase.", "erro");
 				});
+
+				onSnapshot(collection(db, "despesas"), (snapshot) => {
+					despesas = [];
+					snapshot.forEach((docItem) => {
+						despesas.push({ id: docItem.id, ...docItem.data() });
+					});
+					despesas.sort((a, b) => new Date(b.dataISO) - new Date(a.dataISO));
+					atualizar();
+
+					carregouDesp = true;
+					fimCarregamento();
+				}, (erro) => {
+					console.error(erro);
+					toast("Erro ao carregar despesas (verifique as regras do Firestore para 'despesas').", "erro");
+					carregouDesp = true;
+					fimCarregamento();
+				});
 			}
 
 			async function resetar() {
-				const ok = await confirmarAcao("Apagar todos os registros? Essa ação não pode ser desfeita.");
+				const ok = await confirmarAcao("Apagar todos os abastecimentos? As despesas do veículo NÃO serão apagadas. Essa ação não pode ser desfeita.");
 				if (!ok) return;
 
 				const snapshot = await getDocs(collection(db, "abastecimentos"));
@@ -866,7 +529,7 @@
 				localStorage.setItem("tanqueAtual", 0);
 
 				atualizar();
-				toast("Todos os registros foram apagados.");
+				toast("Todos os abastecimentos foram apagados.");
 			}
 
 			async function excluir(index) {
@@ -901,8 +564,6 @@
 			}
 
 			function recalcularTanque() {
-				// média geral de consumo (km/l), calculada a partir dos ciclos fechados
-				// (tanque cheio -> tanque cheio) em todo o histórico
 				let totalKm = 0, totalLitros = 0;
 				historico.forEach((item) => {
 					if (item.consumo && item.kmCalculado && item.litrosCalculados) {
@@ -915,13 +576,11 @@
 				let tanque = 0;
 
 				historico.forEach((item) => {
-					// 1) desconta o combustível gasto rodando até este abastecimento
 					if (item.kmRodado && mediaGlobal > 0) {
 						const litrosConsumidos = item.kmRodado / mediaGlobal;
 						tanque = Math.max(0, tanque - litrosConsumidos);
 					}
 
-					// 2) só depois soma o combustível colocado neste abastecimento
 					if (item.completo) {
 						tanque = CAPACIDADE_TANQUE;
 					} else {
@@ -1008,6 +667,235 @@
 				kmEl.value = litrosEl.value = valorEl.value = dataEl.value = "";
 			}
 
+			// ================= DESPESAS =================
+			const dpDataEl = document.getElementById("dpData");
+			const dpCatEl = document.getElementById("dpCategoria");
+			const dpDescEl = document.getElementById("dpDescricao");
+			const dpValorEl = document.getElementById("dpValor");
+			const dpKmEl = document.getElementById("dpKm");
+			const dpProxKmEl = document.getElementById("dpProxKm");
+			const grpProxRev = document.getElementById("grpProxRev");
+
+			dpCatEl.innerHTML = Object.entries(CATEGORIAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+
+			function toggleCamposRevisao() {
+				grpProxRev.classList.toggle("hidden", dpCatEl.value !== "revisao");
+			}
+			dpCatEl.addEventListener("change", toggleCamposRevisao);
+			toggleCamposRevisao();
+
+			function limparFormDespesa() {
+				dpDataEl.value = dpDescEl.value = dpValorEl.value = dpKmEl.value = dpProxKmEl.value = "";
+				editandoDespId = null;
+				document.getElementById("btnAdicionarDesp").innerText = "Adicionar despesa";
+				document.getElementById("btnCancelarDesp").classList.add("hidden");
+				toggleCamposRevisao();
+			}
+
+			function cancelarEdicaoDespesa() { limparFormDespesa(); }
+
+			async function adicionarDespesa() {
+				const valor = parseFloat(dpValorEl.value);
+				const categoria = dpCatEl.value;
+
+				if (!dpDataEl.value) { toast("Informe a data da despesa!", "erro"); return; }
+				if (!valor || valor <= 0) { toast("Informe o valor pago!", "erro"); return; }
+
+				const dt = parseDataLocal(dpDataEl.value);
+				const km = parseFloat(dpKmEl.value);
+				const proxKm = parseFloat(dpProxKmEl.value);
+
+				const registro = {
+					data: dt.toLocaleDateString(),
+					dataISO: dt.toISOString(),
+					mes: dt.getMonth(),
+					ano: dt.getFullYear(),
+					categoria,
+					descricao: dpDescEl.value.trim(),
+					valor,
+					km: km > 0 ? km : null,
+					proxRevisaoKm: (categoria === "revisao" && proxKm > 0) ? proxKm : null
+				};
+
+				try {
+					if (editandoDespId !== null) {
+						await updateDoc(doc(db, "despesas", editandoDespId), registro);
+						toast("Despesa atualizada!");
+					} else {
+						await addDoc(collection(db, "despesas"), registro);
+						toast("Despesa adicionada!");
+					}
+					limparFormDespesa();
+				} catch (e) {
+					console.error(e);
+					toast("Erro ao salvar despesa.", "erro");
+				}
+			}
+
+			function editarDespesa(id) {
+				const d = despesas.find(x => x.id === id);
+				if (!d) return;
+				dpDataEl.value = d.dataISO.split("T")[0];
+				// dataISO é UTC; recompõe a data local para o input
+				const loc = new Date(d.dataISO);
+				dpDataEl.value = `${loc.getFullYear()}-${String(loc.getMonth() + 1).padStart(2, "0")}-${String(loc.getDate()).padStart(2, "0")}`;
+				dpCatEl.value = d.categoria;
+				dpDescEl.value = d.descricao || "";
+				dpValorEl.value = d.valor;
+				dpKmEl.value = d.km || "";
+				dpProxKmEl.value = d.proxRevisaoKm || "";
+				toggleCamposRevisao();
+				editandoDespId = id;
+				document.getElementById("btnAdicionarDesp").innerText = "Salvar edição";
+				document.getElementById("btnCancelarDesp").classList.remove("hidden");
+				document.getElementById("cardDespesa").scrollIntoView({ behavior: "smooth" });
+			}
+
+			async function excluirDespesa(id) {
+				const ok = await confirmarAcao("Excluir esta despesa?");
+				if (!ok) return;
+				try {
+					await deleteDoc(doc(db, "despesas", id));
+					toast("Despesa excluída.");
+				} catch (e) {
+					console.error(e);
+					toast("Erro ao excluir despesa.", "erro");
+				}
+			}
+
+			// ---------- cálculos de totais (usados na tela e no PDF) ----------
+			function totaisDoAno(ano) {
+				const porCat = {};
+				let combustivel = 0, kmRodados = 0;
+				const combMes = Array(12).fill(0), outrasMes = Array(12).fill(0);
+
+				historico.forEach(item => {
+					const d = new Date(item.dataISO);
+					if (d.getFullYear() === ano) {
+						const v = item.litros * item.valor;
+						combustivel += v;
+						combMes[d.getMonth()] += v;
+						kmRodados += item.kmRodado || 0;
+					}
+				});
+
+				let outras = 0;
+				despesas.forEach(item => {
+					const d = new Date(item.dataISO);
+					if (d.getFullYear() === ano) {
+						outras += item.valor;
+						outrasMes[d.getMonth()] += item.valor;
+						porCat[item.categoria] = (porCat[item.categoria] || 0) + item.valor;
+					}
+				});
+
+				return { combustivel, outras, total: combustivel + outras, kmRodados, porCat, combMes, outrasMes };
+			}
+
+			function kmAtualVeiculo() {
+				let max = 0;
+				historico.forEach(h => { if (h.km > max) max = h.km; });
+				despesas.forEach(d => { if (d.km > max) max = d.km; });
+				return max;
+			}
+
+			function ultimaRevisao() {
+				// despesas já estão ordenadas da mais recente para a mais antiga
+				return despesas.find(d => d.categoria === "revisao") || null;
+			}
+
+			function atualizarVisaoGeral(mesAtual, anoAtual) {
+				const nomesMeses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+				const t = totaisDoAno(anoAtual);
+
+				document.getElementById("anoGeral").innerText = `· ${anoAtual}`;
+				document.getElementById("vgTotalAno").innerText = "R$ " + brl(t.total);
+				document.getElementById("vgCombAno").innerText = "R$ " + brl(t.combustivel);
+				document.getElementById("vgOutrasAno").innerText = "R$ " + brl(t.outras);
+				document.getElementById("vgTotalMes").innerText = "R$ " + brl((t.combMes[mesAtual] || 0) + (t.outrasMes[mesAtual] || 0));
+				document.getElementById("vgMesLabel").innerText = nomesMeses[mesAtual] || "";
+				document.getElementById("vgCustoKm").innerText = t.kmRodados > 0 ? "R$ " + brl(t.total / t.kmRodados) : "-";
+
+				// próxima revisão
+				const rev = ultimaRevisao();
+				const revEl = document.getElementById("vgRevisao");
+				const revTxt = document.getElementById("vgRevisaoTxt");
+				if (!rev) {
+					revEl.innerText = "-";
+					revEl.style.color = "";
+					revTxt.innerText = "nenhuma revisão cadastrada";
+				} else if (!rev.proxRevisaoKm) {
+					revEl.innerText = "-";
+					revTxt.innerText = `última: ${rev.data} (sem km da próxima)`;
+				} else {
+					const faltam = rev.proxRevisaoKm - kmAtualVeiculo();
+					if (faltam <= 0) {
+						revEl.innerText = "Vencida";
+						revEl.style.color = "#ff5c5c";
+					} else {
+						revEl.innerText = `${faltam.toLocaleString("pt-BR")} km`;
+						revEl.style.color = faltam <= 1000 ? "#ff5c5c" : "#f5a623";
+					}
+					revTxt.innerText = `aos ${rev.proxRevisaoKm.toLocaleString("pt-BR")} km · última ${rev.data}`;
+				}
+
+				// barras por categoria
+				const linhas = [{ nome: "Combustível", valor: t.combustivel, comb: true }];
+				Object.entries(t.porCat).forEach(([k, v]) => linhas.push({ nome: CATEGORIAS[k] || k, valor: v }));
+				const visiveis = linhas.filter(l => l.valor > 0).sort((a, b) => b.valor - a.valor);
+				const cat = document.getElementById("catList");
+
+				if (!visiveis.length) {
+					cat.innerHTML = `<div style="color:var(--text-faint);font-size:12px;">Sem gastos em ${anoAtual}.</div>`;
+				} else {
+					cat.innerHTML = visiveis.map(l => {
+						const pct = t.total > 0 ? (l.valor / t.total) * 100 : 0;
+						return `<div class="cat-row">
+							<span class="cat-name">${esc(l.nome)}</span>
+							<div class="cat-bar"><i class="${l.comb ? "comb" : ""}" style="width:${pct.toFixed(1)}%"></i></div>
+							<span class="cat-val">R$ ${brl(l.valor)}<small>${pct.toFixed(0)}%</small></span>
+						</div>`;
+					}).join("");
+				}
+			}
+
+			function renderTabelaDespesas(mesAtual, anoAtual) {
+				const nomesMeses = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+				const anoTodo = document.getElementById("verAnoTodo").checked;
+				document.getElementById("periodoDesp").innerText = anoTodo ? `· ${anoAtual}` : `· ${nomesMeses[mesAtual]} / ${anoAtual}`;
+
+				const lista = despesas.filter(d => {
+					const dt = new Date(d.dataISO);
+					return dt.getFullYear() === anoAtual && (anoTodo || dt.getMonth() === mesAtual);
+				});
+
+				const corpo = document.getElementById("tabelaDesp");
+				const wrap = document.getElementById("tabelaDespWrapper");
+				const vazio = document.getElementById("emptyDesp");
+
+				if (!lista.length) {
+					wrap.style.display = "none";
+					vazio.style.display = "block";
+					corpo.innerHTML = "";
+					return;
+				}
+				wrap.style.display = "block";
+				vazio.style.display = "none";
+
+				corpo.innerHTML = lista.map(d => `
+					<tr>
+						<td>${esc(d.data)}</td>
+						<td><span class="fuel-chip cat"><i></i>${esc(CATEGORIAS[d.categoria] || d.categoria)}</span></td>
+						<td class="td-desc">${esc(d.descricao) || "-"}${d.proxRevisaoKm ? `<br><small style="color:var(--text-faint)">próxima aos ${d.proxRevisaoKm.toLocaleString("pt-BR")} km</small>` : ""}</td>
+						<td>${d.km ? d.km.toLocaleString("pt-BR") : "-"}</td>
+						<td class="td-custo">R$ ${brl(d.valor)}</td>
+						<td class="acoes-cell">
+							<button class="icon-btn" onclick="editarDespesa('${d.id}')">Editar</button>
+							<button class="icon-btn" onclick="excluirDespesa('${d.id}')">Excluir</button>
+						</td>
+					</tr>`).join("");
+			}
+
 			const kmEl = document.getElementById("km");
 			const mediaEl = document.getElementById("media");
 			const autonomiaEl = document.getElementById("autonomia");
@@ -1051,11 +939,6 @@
 					atual.custoKm = null;
 					atual.litrosCalculados = null;
 					atual.kmCalculado = null;
-					// só fica true quando ESTE abastecimento e o abastecimento
-					// imediatamente anterior foram AMBOS com tanque completo — ou seja,
-					// não teve nenhum parcial quebrando o trecho no meio. É o único caso
-					// em que "km rodado" e "litros deste abastecimento" realmente batem,
-					// então é o único caso que pode contar no KM Consumo mensal/PDF.
 					atual.consumoLimpo = false;
 
 					if (anterior) {
@@ -1089,10 +972,6 @@
 						const kmPercorrido = atual.km - kmInicio;
 
 						if (kmPercorrido > 0 && litrosAcumulados > 0) {
-							// consumo "por ciclo" (tanque cheio -> tanque cheio), usado só
-							// na tabela de histórico, no gráfico e no melhor/pior km/l —
-							// aqui não vale a regra de "só completo conta", pois é a
-							// eficiência real medida entre dois tanques cheios
 							atual.consumo = kmPercorrido / litrosAcumulados;
 							atual.custoKm = valorTotalAcumulado / kmPercorrido;
 							atual.kmCalculado = kmPercorrido;
@@ -1174,14 +1053,10 @@
 							gastoValido += item.litros * item.valor;
 							diasValidos += item.dias;
 						}
-						// km/litros do próprio abastecimento, no mês em que aconteceu —
-						// só entra se o trecho é "limpo": este abastecimento E o
-						// anterior foram ambos com tanque completo (sem parcial no meio)
 						if (item.consumoLimpo) {
 							totalKm += item.kmRodado || 0;
 							totalLitros += item.litros || 0;
 						}
-						// pontos do gráfico e melhor/pior seguem usando o km/l de cada ciclo fechado
 						if (item.consumo && isFinite(item.consumo)) {
 							consumos.push(item.consumo);
 							coresConsumos.push(item.tipoCombustivel === "aditivada" ? "#2dd4bf" : "#5b9bd5");
@@ -1201,9 +1076,6 @@
 					emptyState.style.display = "none";
 				}
 
-				// conta tanques completos (comuns) desde o último abastecimento com aditivada.
-				// qualquer abastecimento com aditivada reinicia a contagem, mesmo que não tenha
-				// enchido o tanque — o que importa é que aditivada entrou no tanque.
 				for (let i = historicoOrdenado.length - 1; i >= 0; i--) {
 					const item = historicoOrdenado[i];
 					if (item.tipoCombustivel === "aditivada") break;
@@ -1236,7 +1108,6 @@
 				if (!isFinite(autonomia)) autonomia = 0;
 				autonomiaEl.innerText = autonomia.toFixed(0);
 
-				// gauge visual: anel representa o nível do tanque
 				const pctTanque = CAPACIDADE_TANQUE > 0 ? Math.round((tanqueAtual / CAPACIDADE_TANQUE) * 100) : 0;
 				fuelRingEl.style.setProperty("--fuel-pct", Math.max(0, Math.min(100, pctTanque)));
 				fuelCaptionEl.innerText = `tanque · ${pctTanque}%`;
@@ -1280,6 +1151,11 @@
 
 				gerarStatus(media, consumos);
 				gerarGrafico(consumos, coresConsumos);
+
+				if (isFinite(mesAtual) && isFinite(anoAtual)) {
+					atualizarVisaoGeral(mesAtual, anoAtual);
+					renderTabelaDespesas(mesAtual, anoAtual);
+				}
 			}
 
 			function gerarStatus(media, consumos) {
@@ -1363,34 +1239,90 @@
 				});
 			}
 
+			// ================= PDF ANUAL =================
 			async function gerarPDFAnual() {
-				if (!historico.length) { toast("Sem dados para gerar relatório!", "erro"); return; }
+				if (!historico.length && !despesas.length) { toast("Sem dados para gerar relatório!", "erro"); return; }
 				if (!window.jspdf) { toast("Erro ao carregar biblioteca PDF!", "erro"); return; }
 
 				const { jsPDF } = window.jspdf;
 				const doc = new jsPDF();
-				doc.setFillColor(225, 230, 235);
-				doc.rect(0, 0, 210, 297, "F");
 				const anoSelecionado = parseInt(anoFiltroEl.value);
-
 				const meses = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+				const R = (v) => "R$ " + brl(v);
+				const VERDE = [0, 255, 140];
 
-				let dadosMes = Array(12).fill().map(() => ({
-					kmTotal: 0, kmConsumo: 0, litros: 0, litrosConsumo: 0, gasto: 0, abastecimentos: 0
-				}));
+				function fundo() {
+					doc.setFillColor(225, 230, 235);
+					doc.rect(0, 0, 210, 297, "F");
+				}
+				function cabecalho(subtitulo) {
+					doc.setFillColor(2, 6, 23);
+					doc.rect(0, 0, 210, 35, "F");
+					doc.setTextColor(255, 255, 255);
+					doc.setFontSize(20);
+					doc.text("RELATORIO DE GASTOS DO VEICULO", 10, 18);
+					doc.setFontSize(11);
+					doc.setTextColor(180, 180, 180);
+					doc.text(`Honda City  |  Ano ${anoSelecionado}  |  ${subtitulo}`, 10, 26);
+					doc.setTextColor(...VERDE);
+					doc.text("Sistema de Controle", 150, 20);
+					doc.setDrawColor(51, 65, 85);
+					doc.line(10, 30, 200, 30);
+				}
+				function rodape() {
+					doc.setDrawColor(51, 65, 85);
+					doc.line(10, 285, 200, 285);
+					doc.setFontSize(8);
+					doc.setTextColor(90, 90, 90);
+					doc.text("Gerado automaticamente pelo sistema", 10, 290);
+					doc.text(new Date().toLocaleString(), 200, 290, { align: "right" });
+				}
+				function novaPagina(subtitulo) {
+					rodape();
+					doc.addPage();
+					fundo();
+					cabecalho(subtitulo);
+					return 48;
+				}
+				function titulo(txt, y) {
+					doc.setFontSize(12);
+					doc.setTextColor(2, 6, 23);
+					doc.text(txt, 10, y);
+					doc.setDrawColor(...VERDE);
+					doc.setLineWidth(0.6);
+					doc.line(10, y + 2, 200, y + 2);
+					doc.setLineWidth(0.2);
+				}
+				function kpiBox(x, y, w, tit, valor, destaque) {
+					doc.setFillColor(10, 15, 30);
+					doc.setDrawColor(...(destaque ? [255, 166, 0] : VERDE));
+					doc.roundedRect(x, y, w, 22, 4, 4, "FD");
+					doc.setTextColor(180, 180, 180);
+					doc.setFontSize(8);
+					doc.text(tit, x + 4, y + 7);
+					doc.setTextColor(...(destaque ? [255, 166, 0] : VERDE));
+					doc.setFontSize(13);
+					doc.text(valor, x + 4, y + 16);
+				}
+				function cabTabela(cols, y) {
+					doc.setFillColor(10, 15, 30);
+					doc.rect(10, y - 5, 190, 8, "F");
+					doc.setTextColor(...VERDE);
+					doc.setFontSize(9);
+					cols.forEach(c => doc.text(c.t, c.x, y, c.a ? { align: c.a } : undefined));
+					return y + 8;
+				}
 
+				// ---------- dados do ano ----------
+				const t = totaisDoAno(anoSelecionado);
+
+				let dadosMes = Array(12).fill().map(() => ({ kmTotal: 0, kmConsumo: 0, litros: 0, litrosConsumo: 0 }));
 				historico.forEach(item => {
 					const d = new Date(item.dataISO);
 					if (d.getFullYear() === anoSelecionado) {
 						const m = d.getMonth();
 						dadosMes[m].litros += item.litros;
-						dadosMes[m].gasto += item.litros * item.valor;
-						dadosMes[m].abastecimentos++;
 						if (item.kmRodado) dadosMes[m].kmTotal += item.kmRodado;
-						// "KM Consumo" só soma trechos "limpos": abastecimento atual E o
-						// anterior ambos com tanque completo — se teve parcial no meio,
-						// o km rodado não bate com os litros deste abastecimento sozinho,
-						// então o trecho inteiro fica de fora
 						if (item.consumoLimpo) {
 							dadosMes[m].kmConsumo += item.kmRodado || 0;
 							dadosMes[m].litrosConsumo += item.litros || 0;
@@ -1398,133 +1330,172 @@
 					}
 				});
 
-				let totalKm = 0, totalLitros = 0, totalGasto = 0;
-				dadosMes.forEach(m => { totalKm += m.kmTotal; totalLitros += m.litros; totalGasto += m.gasto; });
-
-				let kmMedia = 0, litrosMedia = 0;
-				dadosMes.forEach(m => { kmMedia += m.kmConsumo; litrosMedia += m.litrosConsumo; });
-
+				let totalKm = 0, totalLitros = 0, kmMedia = 0, litrosMedia = 0;
+				dadosMes.forEach(m => { totalKm += m.kmTotal; totalLitros += m.litros; kmMedia += m.kmConsumo; litrosMedia += m.litrosConsumo; });
 				const mediaAnual = litrosMedia > 0 ? (kmMedia / litrosMedia) : 0;
 
 				let melhorMes = "-", piorMes = "-", melhorValor = null, piorValor = null;
-
 				dadosMes.forEach((m, i) => {
 					if (m.kmConsumo > 0 && m.litrosConsumo > 0) {
-						let consumo = m.kmConsumo / m.litrosConsumo;
-						if (melhorValor === null || consumo > melhorValor) { melhorValor = consumo; melhorMes = meses[i]; }
-						if (piorValor === null || consumo < piorValor) { piorValor = consumo; piorMes = meses[i]; }
+						const c = m.kmConsumo / m.litrosConsumo;
+						if (melhorValor === null || c > melhorValor) { melhorValor = c; melhorMes = meses[i]; }
+						if (piorValor === null || c < piorValor) { piorValor = c; piorMes = meses[i]; }
 					}
 				});
 
-				doc.setFillColor(2, 6, 23);
-				doc.rect(0, 0, 210, 35, "F");
-				doc.setDrawColor(0, 255, 140);
-				doc.setLineWidth(0.5);
-
-				doc.setTextColor(255, 255, 255);
-				doc.setFontSize(20);
-				doc.text("RELATORIO DE CONSUMO", 10, 18);
-
-				doc.setFontSize(11);
-				doc.setTextColor(180, 180, 180);
-				doc.text("Ano " + anoSelecionado, 10, 26);
-
-				doc.setTextColor(0, 255, 140);
-				doc.text("Sistema de Controle", 150, 20);
-
-				doc.setDrawColor(51, 65, 85);
-				doc.line(10, 30, 200, 30);
-
+				// ================= PÁGINA 1: VISÃO GERAL =================
+				fundo();
+				cabecalho("Visao geral");
 				let y = 45;
 
-				function kpiBox(x, y, titulo, valor) {
-					doc.setFillColor(10, 15, 30);
-					doc.setDrawColor(0, 255, 140);
-					doc.roundedRect(x, y, 90, 22, 4, 4, "FD");
-					doc.setTextColor(180, 180, 180);
-					doc.setFontSize(9);
-					doc.text(titulo, x + 5, y + 7);
-					doc.setTextColor(0, 255, 140);
-					doc.setFontSize(14);
-					doc.text(valor, x + 5, y + 16);
-				}
-
-				kpiBox(10, y, "Média KM/L", mediaAnual.toFixed(2));
-				kpiBox(110, y, "Total KM", totalKm.toFixed(0));
+				kpiBox(10, y, 60, "GASTO TOTAL NO ANO", R(t.total), true);
+				kpiBox(75, y, 60, "COMBUSTIVEL", R(t.combustivel));
+				kpiBox(140, y, 60, "OUTRAS DESPESAS", R(t.outras));
 				y += 28;
-				kpiBox(10, y, "Total Litros", totalLitros.toFixed(1) + " L");
-				kpiBox(110, y, "Gasto Total", "R$ " + totalGasto.toFixed(2));
-				y += 35;
+				kpiBox(10, y, 60, "MEDIA KM/L", mediaAnual.toFixed(2));
+				kpiBox(75, y, 60, "TOTAL KM RODADOS", totalKm.toFixed(0));
+				kpiBox(140, y, 60, "CUSTO TOTAL POR KM", t.kmRodados > 0 ? R(t.total / t.kmRodados) : "-");
+				y += 36;
 
-				doc.setFontSize(12);
-				if (melhorValor !== null) {
-					doc.setTextColor(0, 255, 140);
-					doc.text(`Melhor: ${melhorMes} (${melhorValor.toFixed(2)} km/l)`, 10, y);
-				} else {
-					doc.setTextColor(0, 255, 140);
-					doc.text("Melhor: Sem dados suficientes", 10, y);
+				// gastos por categoria
+				titulo("Gastos por categoria", y);
+				y += 10;
+				y = cabTabela([{ t: "Categoria", x: 12 }, { t: "Valor", x: 150, a: "right" }, { t: "% do total", x: 195, a: "right" }], y);
+
+				const linhas = [{ nome: "Combustivel", valor: t.combustivel }];
+				Object.entries(t.porCat).forEach(([k, v]) => linhas.push({ nome: CATEGORIAS[k] || k, valor: v }));
+				const linhasOrd = linhas.filter(l => l.valor > 0).sort((a, b) => b.valor - a.valor);
+
+				if (!linhasOrd.length) {
+					doc.setFontSize(10);
+					doc.setTextColor(90, 90, 90);
+					doc.text("Sem gastos registrados neste ano.", 12, y);
+					y += 8;
 				}
-				y += 8;
-				doc.setTextColor(255, 120, 0);
-				doc.text(`Pior: ${piorValor !== null ? piorMes + " (" + piorValor.toFixed(2) + " km/l)" : "Sem dados suficientes"}`, 10, y);
-				y += 18;
-
-				doc.setTextColor(0, 255, 140);
+				linhasOrd.forEach((l, i) => {
+					if (y > 270) y = novaPagina("Visao geral (cont.)");
+					doc.setFillColor(...(i % 2 === 0 ? [10, 15, 30] : [15, 23, 42]));
+					doc.rect(10, y - 5, 190, 8, "F");
+					doc.setFontSize(10);
+					doc.setTextColor(220, 255, 240);
+					doc.text(l.nome, 12, y);
+					doc.text(R(l.valor), 150, y, { align: "right" });
+					doc.text((t.total > 0 ? (l.valor / t.total) * 100 : 0).toFixed(1) + "%", 195, y, { align: "right" });
+					y += 8;
+				});
+				// linha total
+				doc.setFillColor(0, 60, 40);
+				doc.rect(10, y - 5, 190, 9, "F");
 				doc.setFontSize(10);
-				doc.text("Mês", 12, y);
-				doc.text("KM Total", 60, y, { align: "right" });
-				doc.text("KM Consumo", 90, y, { align: "right" });
-				doc.text("L", 115, y, { align: "right" });
-				doc.text("KM/L", 140, y, { align: "right" });
-				doc.text("R$", 190, y, { align: "right" });
-				y += 6;
+				doc.setTextColor(...VERDE);
+				doc.text("TOTAL", 12, y);
+				doc.text(R(t.total), 150, y, { align: "right" });
+				doc.text("100%", 195, y, { align: "right" });
+				y += 14;
 
-				doc.setDrawColor(0, 255, 140);
-				doc.setLineWidth(0.3);
-				doc.line(10, y, 200, y);
-				y += 4;
+				// melhor / pior consumo
+				doc.setFontSize(11);
+				doc.setTextColor(0, 120, 70);
+				doc.text(melhorValor !== null ? `Melhor consumo: ${melhorMes} (${melhorValor.toFixed(2)} km/l)` : "Melhor consumo: sem dados suficientes", 10, y);
+				y += 7;
+				doc.setTextColor(200, 90, 0);
+				doc.text(piorValor !== null ? `Pior consumo: ${piorMes} (${piorValor.toFixed(2)} km/l)` : "Pior consumo: sem dados suficientes", 10, y);
 
-				const tabelaYInicio = y;
-				const alturaLinha = 8;
-				const tabelaAltura = dadosMes.length * alturaLinha;
-
-				doc.setFillColor(3, 8, 20);
-				doc.roundedRect(8, tabelaYInicio - 6, 194, tabelaAltura + 6, 4, 4, "F");
-				doc.setDrawColor(0, 255, 140);
-				doc.setLineWidth(0.4);
-				doc.roundedRect(8, tabelaYInicio - 6, 194, tabelaAltura + 6, 4, 4, "D");
-				doc.setLineWidth(0.8);
-				doc.roundedRect(8.3, tabelaYInicio - 5.7, 193.4, tabelaAltura + 5.4, 4, 4, "D");
+				// ================= PÁGINA 2: MÊS A MÊS =================
+				y = novaPagina("Mes a mes");
+				titulo("Resumo mensal", y);
+				y += 10;
+				const colsMes = [
+					{ t: "Mes", x: 12 }, { t: "KM Total", x: 42, a: "right" }, { t: "KM Cons.", x: 64, a: "right" },
+					{ t: "L", x: 80, a: "right" }, { t: "KM/L", x: 98, a: "right" },
+					{ t: "Combust.", x: 128, a: "right" }, { t: "Outras", x: 160, a: "right" }, { t: "Total", x: 196, a: "right" }
+				];
+				y = cabTabela(colsMes, y);
 
 				dadosMes.forEach((m, i) => {
-					if (y > 270) { doc.addPage(); y = 20; }
-
-					let consumo = (m.litrosConsumo > 0 && m.kmConsumo > 0) ? (m.kmConsumo / m.litrosConsumo) : 0;
+					const consumo = (m.litrosConsumo > 0 && m.kmConsumo > 0) ? (m.kmConsumo / m.litrosConsumo) : 0;
+					const comb = t.combMes[i], outras = t.outrasMes[i];
+					const semDados = m.kmTotal === 0 && m.litros === 0 && outras === 0;
 
 					doc.setFillColor(...(i % 2 === 0 ? [10, 15, 30] : [15, 23, 42]));
-					doc.rect(10, y - 4, 190, 8, "F");
-
-					const semDados = m.kmTotal === 0 && m.litros === 0;
+					doc.rect(10, y - 5, 190, 8, "F");
 					doc.setTextColor(...(semDados ? [90, 90, 90] : [220, 255, 240]));
-					doc.setFontSize(10);
-
-					doc.text(`${meses[i]}`, 12, y);
-					doc.text(`${m.kmTotal.toFixed(0)}`, 60, y, { align: "right" });
-					doc.text(`${m.kmConsumo.toFixed(0)}`, 90, y, { align: "right" });
-					doc.text(`${m.litros.toFixed(1)}`, 115, y, { align: "right" });
-					doc.text(`${consumo.toFixed(2)}`, 140, y, { align: "right" });
-					doc.text(`${m.gasto.toFixed(2)}`, 190, y, { align: "right" });
-
+					doc.setFontSize(9);
+					doc.text(meses[i], 12, y);
+					doc.text(m.kmTotal.toFixed(0), 42, y, { align: "right" });
+					doc.text(m.kmConsumo.toFixed(0), 64, y, { align: "right" });
+					doc.text(m.litros.toFixed(1), 80, y, { align: "right" });
+					doc.text(consumo.toFixed(2), 98, y, { align: "right" });
+					doc.text(brl(comb), 128, y, { align: "right" });
+					doc.text(brl(outras), 160, y, { align: "right" });
+					doc.text(brl(comb + outras), 196, y, { align: "right" });
 					y += 8;
 				});
 
-				doc.setDrawColor(51, 65, 85);
-				doc.line(10, 285, 200, 285);
+				doc.setFillColor(0, 60, 40);
+				doc.rect(10, y - 5, 190, 9, "F");
+				doc.setTextColor(...VERDE);
+				doc.setFontSize(9);
+				doc.text("ANO", 12, y);
+				doc.text(totalKm.toFixed(0), 42, y, { align: "right" });
+				doc.text(kmMedia.toFixed(0), 64, y, { align: "right" });
+				doc.text(totalLitros.toFixed(1), 80, y, { align: "right" });
+				doc.text(mediaAnual.toFixed(2), 98, y, { align: "right" });
+				doc.text(brl(t.combustivel), 128, y, { align: "right" });
+				doc.text(brl(t.outras), 160, y, { align: "right" });
+				doc.text(brl(t.total), 196, y, { align: "right" });
+				y += 8;
 				doc.setFontSize(8);
-				doc.setTextColor(180, 180, 180);
-				doc.text("Gerado automaticamente pelo sistema", 10, 290);
-				doc.text(new Date().toLocaleString(), 200, 290, { align: "right" });
+				doc.setTextColor(90, 90, 90);
+				doc.text("KM Cons. = km de trechos entre tanques cheios consecutivos (base do KM/L).", 10, y + 4);
 
+				// ================= PÁGINA 3+: DESPESAS DETALHADAS =================
+				y = novaPagina("Despesas detalhadas");
+				titulo("Despesas do veiculo (exceto combustivel)", y);
+				y += 10;
+				const colsDesp = [{ t: "Data", x: 12 }, { t: "Categoria", x: 36 }, { t: "Descricao", x: 82 }, { t: "KM", x: 160, a: "right" }, { t: "Valor", x: 196, a: "right" }];
+				y = cabTabela(colsDesp, y);
+
+				const despAno = despesas
+					.filter(d => new Date(d.dataISO).getFullYear() === anoSelecionado)
+					.sort((a, b) => new Date(a.dataISO) - new Date(b.dataISO));
+
+				if (!despAno.length) {
+					doc.setFontSize(10);
+					doc.setTextColor(90, 90, 90);
+					doc.text("Nenhuma despesa registrada neste ano.", 12, y);
+					y += 8;
+				}
+				despAno.forEach((d, i) => {
+					if (y > 272) {
+						y = novaPagina("Despesas detalhadas (cont.)");
+						y = cabTabela(colsDesp, y);
+					}
+					doc.setFillColor(...(i % 2 === 0 ? [10, 15, 30] : [15, 23, 42]));
+					doc.rect(10, y - 5, 190, 8, "F");
+					doc.setFontSize(9);
+					doc.setTextColor(220, 255, 240);
+					doc.text(String(d.data), 12, y);
+					doc.text((CATEGORIAS[d.categoria] || d.categoria).substring(0, 24), 36, y);
+					let desc = d.descricao || "";
+					if (d.categoria === "revisao" && d.proxRevisaoKm) desc += (desc ? " " : "") + `(prox. ${d.proxRevisaoKm} km)`;
+					doc.text(desc.substring(0, 42), 82, y);
+					doc.text(d.km ? String(d.km) : "-", 160, y, { align: "right" });
+					doc.text(brl(d.valor), 196, y, { align: "right" });
+					y += 8;
+				});
+
+				if (despAno.length) {
+					if (y > 272) y = novaPagina("Despesas detalhadas (cont.)");
+					doc.setFillColor(0, 60, 40);
+					doc.rect(10, y - 5, 190, 9, "F");
+					doc.setTextColor(...VERDE);
+					doc.setFontSize(9);
+					doc.text("TOTAL DE OUTRAS DESPESAS", 12, y);
+					doc.text(R(t.outras), 196, y, { align: "right" });
+				}
+
+				rodape();
 				doc.save(`relatorio_${anoSelecionado}.pdf`);
 				toast("PDF gerado com sucesso!");
 			}
@@ -1534,6 +1505,7 @@
 
 			mesFiltroEl.addEventListener("change", atualizar);
 			anoFiltroEl.addEventListener("input", atualizar);
+			document.getElementById("verAnoTodo").addEventListener("change", atualizar);
 		</script>
 	</body>
 </html>
