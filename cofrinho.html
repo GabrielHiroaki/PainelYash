@@ -637,7 +637,40 @@ footer.rodape{
         transition-duration:0.001ms !important;
     }
 }
-
+:root{
+    --bg-0:#0d1022; --bg-1:#12162c; --bg-2:#161b34;
+    --surface:#1b213d; --surface-soft:#242b4b;
+    --border:rgba(255,255,255,.10);
+    --blue:#7c8cff; --blue-deep:#5b63e6;
+    --mint:#3ddc97; --red:#ff7189;
+    --text-1:#bcc3df; --text-2:#8b93b8;
+}
+body{ background:linear-gradient(180deg,var(--bg-0),var(--bg-2)) fixed; }
+.container{ max-width:920px; }
+.saldo-card{ background:linear-gradient(125deg,#5b3fd6,#c2488f 65%,#ff8a70); text-align:center; }
+.saldo-card::before,.saldo-card::after,.brand{ display:none; }
+.saldo-topo{ justify-content:center; }
+.cards-top{ grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); margin-bottom:18px; }
+ 
+.bancos{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin:14px 0; }
+button.banco{
+    border-radius:18px; padding:14px; text-align:left;
+    border:2px solid transparent; border-top:6px solid var(--cor);
+    background:var(--surface-soft);
+}
+button.banco span{ display:block; font-size:13px; color:var(--text-1); }
+button.banco strong{ display:block; font-size:17px; margin-top:6px; }
+button.banco.ativo{ border-color:var(--cor); box-shadow:0 0 0 4px rgba(255,255,255,.12); }
+button.banco.ativo span::after{ content:" ✓"; }
+ 
+.tipos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:18px 0 14px; }
+button.tipo-btn{ padding:14px; font-size:15px; }
+button.tipo-btn[data-tipo="entrada"].ativo{ background:var(--mint); color:#062b1b; }
+button.tipo-btn[data-tipo="saida"].ativo{ background:var(--red); color:#3a0710; }
+#valor{ font-size:30px; font-weight:700; text-align:center; }
+.atalhos{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0 16px; }
+.atalhos button{ padding:8px 14px; font-size:13px; }
+.novo-cofre{ display:flex; gap:8px; margin-top:18px; }
 </style>
 </head>
 <body>
@@ -737,81 +770,50 @@ footer.rodape{
     </div>
 
     <div class="card">
-
-        <h2>➕ Novo Lançamento</h2>
-
-        <div
-            style="
-                display:flex;
-                gap:10px;
-                flex-wrap:wrap;
-                margin:16px 0 22px;
-            "
-        >
-
-            <input
-                type="text"
-                id="novoCofrinho"
-                placeholder="Nome do novo cofrinho"
-                style="max-width:300px;"
-            >
-
-            <button
-                onclick="criarNovoCofrinho()"
-            >
-                ➕ Criar Cofrinho
-            </button>
-
+        <h2>Em qual cofrinho?</h2>
+        <div class="bancos" id="bancos"></div>
+ 
+        <select id="cofrinho" hidden></select>
+        <input type="hidden" id="tipo" value="entrada">
+ 
+        <div class="tipos">
+            <button type="button" class="tipo-btn ativo" data-tipo="entrada">⬇️ Depósito</button>
+            <button type="button" class="tipo-btn" data-tipo="saida">⬆️ Retirada</button>
         </div>
+ 
+        <label for="valor">Valor</label>
+        <input type="number" id="valor" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00">
+ 
+        <div class="atalhos">
+            <button type="button" data-soma="10">+10</button>
+            <button type="button" data-soma="50">+50</button>
+            <button type="button" data-soma="100">+100</button>
+            <button type="button" data-soma="500">+500</button>
+            <button type="button" id="btnTudo" hidden>Tudo</button>
+        </div>
+ 
         <div class="grid">
-
-            <div>
-                <label for="tipo">Tipo</label>
-                <select id="tipo">
-                    <option value="entrada">Depósito</option>
-                    <option value="saida">Retirada</option>
-                </select>
-            </div>
-
-            <div>
-                <label for="valor">Valor</label>
-                <input type="number" id="valor" step="0.01" min="0.01" placeholder="R$ 0,00">
-            </div>
-
-            <div>
-                <label for="cofrinho">Cofrinho</label>
-
-                <select id="cofrinho"></select>
-            </div>
-
-            <div>
-                <label for="descricao">Descrição</label>
-
-                <input
-                    type="text"
-                    id="descricao"
-                    placeholder="Ex: Pix salário"
-                >
-            </div>
-
             <div>
                 <label for="data">Data</label>
                 <input type="date" id="data">
             </div>
-
+            <div>
+                <label for="descricao">Observação</label>
+                <input type="text" id="descricao" placeholder="Ex: Pix salário">
+            </div>
         </div>
-
+ 
         <br>
-
-        <button
-            class="btn-primary btn-block"
-            id="btnAdicionar"
-            onclick="adicionarLancamento()">
-            Adicionar Lançamento
+        <button class="btn-primary btn-block" id="btnAdicionar" onclick="adicionarLancamento()">
+            Depositar
         </button>
-
+ 
+        <div class="novo-cofre">
+            <input type="text" id="novoCofrinho" placeholder="Nome do novo cofrinho">
+            <button onclick="criarNovoCofrinho()">Criar</button>
+        </div>
     </div>
-
+	
     <div class="card">
 
         <h2>🔄 Transferir entre Cofrinhos</h2>
@@ -1098,7 +1100,7 @@ function renderSelectCofrinhos(){
         }
 
     });
-
+renderBancos();
 }
 async function carregarCofrinhos(){
 
@@ -1749,7 +1751,7 @@ function obterNomeCofrinho(id){
     return cofre?.nome || "sem-nome";
 }
 function renderCofrinhos(calculo){
-
+	renderBancos();
 	const lista =
 	    Object.entries(calculo.saldoCofres || {})
 	    .sort((a, b) => b[1] - a[1]); // Maior saldo primeiro
@@ -3215,6 +3217,74 @@ window.gerarPDFResumo = gerarPDFResumo;
 
 document.getElementById("data").value = dataParaStr(new Date());
 
+function corDoBanco(nome, i){
+    const n = nome.toLowerCase();
+    if(n.includes("nubank")) return "#a05be0";
+    if(n.includes("inter")) return "#ff8a2b";
+    if(n.includes("mercado")) return "#3fc1ff";
+    if(n.includes("picpay")) return "#2fd47a";
+    if(n.includes("caixa")) return "#3f7cff";
+    return ["#ff7aa2","#ffc65c","#3ddc97","#7c8cff"][i % 4];
+}
+ 
+function renderBancos(){
+    const area = document.getElementById("bancos");
+    const select = document.getElementById("cofrinho");
+    area.innerHTML = "";
+ 
+    dados.cofrinhos.forEach((cofre, i)=>{
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "banco" + (select.value === cofre.firestoreId ? " ativo" : "");
+        botao.style.setProperty("--cor", corDoBanco(cofre.nome, i));
+ 
+        const nome = document.createElement("span");
+        nome.textContent = cofre.nome;
+        const saldo = document.createElement("strong");
+        saldo.textContent = formatar(ultimoCalculo?.saldoCofres?.[cofre.firestoreId] || 0);
+ 
+        botao.append(nome, saldo);
+        botao.onclick = ()=>{ select.value = cofre.firestoreId; renderBancos(); };
+        area.appendChild(botao);
+    });
+ 
+    atualizarBotao();
+}
+ 
+function atualizarBotao(){
+    const saida = document.getElementById("tipo").value === "saida";
+    const id = document.getElementById("cofrinho").value;
+    const nome = id ? obterNomeCofrinho(id) : "";
+ 
+    document.getElementById("btnAdicionar").textContent =
+        (saida ? "Retirar" : "Depositar") +
+        (nome ? (saida ? " de " : " em ") + nome : "");
+ 
+    document.getElementById("btnTudo").hidden = !saida;
+}
+ 
+document.querySelectorAll(".tipo-btn").forEach(b=>{
+    b.onclick = ()=>{
+        document.getElementById("tipo").value = b.dataset.tipo;
+        document.querySelectorAll(".tipo-btn").forEach(x=>
+            x.classList.toggle("ativo", x === b));
+        atualizarBotao();
+    };
+});
+ 
+document.querySelectorAll("[data-soma]").forEach(b=>{
+    b.onclick = ()=>{
+        const campo = document.getElementById("valor");
+        campo.value = ((Number(campo.value) || 0) + Number(b.dataset.soma)).toFixed(2);
+    };
+});
+ 
+document.getElementById("btnTudo").onclick = ()=>{
+    const id = document.getElementById("cofrinho").value;
+    const saldo = ultimoCalculo?.saldoCofres?.[id] || 0;
+    document.getElementById("valor").value = saldo.toFixed(2);
+};
+	
 await carregarCofrinhos();
 
 await carregarFirestore();
