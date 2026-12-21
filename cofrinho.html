@@ -593,10 +593,6 @@ button.excluir:hover{
     letter-spacing:.04em;
 }
 
-canvas{
-    margin-top:16px;
-    height:320px !important;
-}
 
 footer.rodape{
     text-align:center;
@@ -645,7 +641,7 @@ footer.rodape{
     --mint:#3ddc97; --red:#ff7189;
     --text-1:#bcc3df; --text-2:#8b93b8;
 }
-body{ background:linear-gradient(180deg,var(--bg-0),var(--bg-2)) fixed; }
+body{ background:linear-gradient(180deg,var(--bg-0),var(--bg-2)); }
 .container{ max-width:920px; }
 .saldo-card{ background:linear-gradient(125deg,#5b3fd6,#c2488f 65%,#ff8a70); text-align:center; }
 .saldo-card::before,.saldo-card::after,.brand{ display:none; }
@@ -671,6 +667,16 @@ button.tipo-btn[data-tipo="saida"].ativo{ background:var(--red); color:#3a0710; 
 .atalhos{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:10px 0 16px; }
 .atalhos button{ padding:8px 14px; font-size:13px; }
 .novo-cofre{ display:flex; gap:8px; margin-top:18px; }
+.area-grafico{ position:relative; height:320px; margin-top:16px; }
+
+.cards-top.resumo{ grid-template-columns:repeat(4,1fr); }
+.mes-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+.mes-grid div{ background:var(--surface-soft); border-radius:14px; padding:12px; font-size:14px; font-weight:600; }
+@media(max-width:700px){
+    .cards-top.resumo,.mes-grid{ grid-template-columns:repeat(2,1fr); }
+    .resumo .top-card{ padding:14px; }
+    .resumo .valor{ font-size:18px; }
+}
 </style>
 </head>
 <body>
@@ -707,7 +713,7 @@ button.tipo-btn[data-tipo="saida"].ativo{ background:var(--red); color:#3a0710; 
 
     </div>
 
-    <div class="cards-top">
+    <div class="cards-top resumo">
 
         <div class="top-card">
             <h3><span class="icone-card" style="--accent-bg:rgba(0,224,160,0.14);">💸</span> Total Rendimentos</h3>
@@ -734,40 +740,16 @@ button.tipo-btn[data-tipo="saida"].ativo{ background:var(--red); color:#3a0710; 
                 R$ 0,00
             </div>
         </div>
-		
-		<div class="top-card">
-			<h3><span class="icone-card" style="--accent-bg:rgba(160,170,195,0.14);">📉</span> Estatísticas do Mês</h3>
-
-			<div style="margin-top:10px;">
-				<strong id="mesAtual">
-					Maio 2026
-				</strong>
-			</div>
-
-			<div class="info" id="depositadoMes">
-				💰 Depositado: R$ 0,00
-			</div>
-
-			<div class="info" id="retiradoMes">
-				💸 Retirado: R$ 0,00
-			</div>
-
-			<div class="info" id="rendimentoMes">
-				📈 Rendimentos: R$ 0,00
-			</div>
-
-			<div
-				id="crescimentoMes"
-				style="
-					margin-top:10px;
-					font-weight:bold;
-					color:var(--mint-deep);
-				"
-			>
-				🚀 Crescimento líquido: R$ 0,00
-			</div>
 		</div>
-    </div>
+	    <div class="card">
+	        <h2>📉 Este mês: <span id="mesAtual"></span></h2>
+	        <div class="mes-grid">
+	            <div id="depositadoMes"></div>
+	            <div id="retiradoMes"></div>
+	            <div id="rendimentoMes"></div>
+	            <div id="crescimentoMes"></div>
+	        </div>
+	    </div>
 
     <div class="card">
         <h2>Em qual cofrinho?</h2>
@@ -879,7 +861,7 @@ button.tipo-btn[data-tipo="saida"].ativo{ background:var(--red); color:#3a0710; 
                 </button>
 
             </div>
-        <canvas id="grafico"></canvas>
+        <div class="area-grafico"><canvas id="grafico"></canvas></div>
 
     </div>
 		<div class="card">
@@ -1549,6 +1531,7 @@ function calcularSistema(){
 
     const cofres = {};
     const rendimentoHojeCofres = {};
+	const rendimentoCofres = {};
     const extratoCofres = {};
     const historicoSaldo = [];
 
@@ -1662,7 +1645,9 @@ function calcularSistema(){
 
                     lote.valor += rendimento;
                     totalRendimentos += rendimento;
-
+                    rendimentoCofres[nome] =
+                        (rendimentoCofres[nome] || 0) + rendimento;
+					
                     if(dataAtual === hojeStr){
                         rendimentoHoje += rendimento;
                         rendimentoHojeCofres[nome] =
@@ -1688,14 +1673,10 @@ function calcularSistema(){
 
     let saldoFinal = 0;
     const saldoCofres = {};
-    const rendimentoCofres = {};
-
+ 
     for(const nome in cofres){
         const saldo = somar(cofres[nome]);
-        const investido = cofres[nome].reduce((s,x) => s + x.valorInicial, 0);
-
         saldoCofres[nome] = saldo;
-        rendimentoCofres[nome] = saldo - investido;
         saldoFinal += saldo;
     }
 
@@ -1980,7 +1961,9 @@ function atualizarTudo(){
 		formatar(
 			estatisticas.crescimentoLiquido
 		);
-		
+	
+    document.getElementById("crescimentoMes").style.color =
+        estatisticas.crescimentoLiquido >= 0 ? "var(--mint)" : "var(--red)";
 	document.getElementById("estimativaMensal").innerHTML =
     formatar(
         preverSaldo(calculo.saldoCofres,30) - calculo.saldo
@@ -2319,6 +2302,7 @@ function renderGrafico(historico){
 
         options:{
             responsive:true,
+			animation:false,
             maintainAspectRatio:false,
 
             interaction:{
