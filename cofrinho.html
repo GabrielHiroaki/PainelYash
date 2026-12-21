@@ -934,8 +934,8 @@ import {
     collection,
     addDoc,
     getDocs,
-    deleteDoc,
     updateDoc,
+    writeBatch,
     doc
 }
 from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
@@ -1344,19 +1344,24 @@ function isDiaUtil(data){
         .includes(dataParaStr(data));
 }
 
+// =====================================================================
+// 2) adicionarLancamento
+// =====================================================================
 async function adicionarLancamento(){
 
     const tipo = document.getElementById("tipo").value;
-
     const valor = parseFloat(document.getElementById("valor").value);
+    const descricao = document.getElementById("descricao").value || "-";
+    const cofrinhoId = document.getElementById("cofrinho").value;
+    const data = document.getElementById("data").value;
+    const botao = document.getElementById("btnAdicionar");
 
-    const descricao =
-        document.getElementById("descricao").value || "-";
-    const cofrinhoId =
-        document.getElementById("cofrinho").value;
+    if(botao.disabled) return;
 
-    const data =
-        document.getElementById("data").value;
+    if(!cofrinhoId){
+        alert("Crie um cofrinho primeiro");
+        return;
+    }
 
     if(!valor || valor <= 0){
         alert("Valor inválido");
@@ -1368,73 +1373,82 @@ async function adicionarLancamento(){
         return;
     }
 
+    if(data > dataParaStr(new Date())){
+        alert("A data não pode ser no futuro");
+        return;
+    }
 
-	const calculo = calcularSistema();
+    const saldoCofre = calcularSistema().saldoCofres?.[cofrinhoId] || 0;
 
-    const saldoCofre =
-        calculo.saldoCofres?.[cofrinhoId] || 0;
+    // compara em centavos para não recusar o saldo total
+    if(tipo === "saida" && Math.round(valor * 100) > Math.round(saldoCofre * 100)){
+        alert("Saldo insuficiente neste cofrinho");
+        return;
+    }
 
-	if(
-		tipo === "saida" &&
-		valor > saldoCofre
-	){
-		alert("Saldo insuficiente neste cofrinho");
-		return;
-	}
+    const lancamento = { id: Date.now(), tipo, valor, descricao, cofrinhoId, data };
 
-    const novoId = Date.now();
+    botao.disabled = true;
 
-    const novoDoc = await addDoc(collection(db, "lancamentos"),{
-        id: novoId,
-        tipo,
-        valor,
-        descricao,
-        cofrinhoId,
-        data
-    });
+    try{
+        const novoDoc = await addDoc(collection(db, "lancamentos"), lancamento);
+        dados.lancamentos.push({ firestoreId: novoDoc.id, ...lancamento });
+    }catch(erro){
+        alert("Não foi possível salvar. Tente de novo.");
+        return;
+    }finally{
+        botao.disabled = false;
+    }
 
-    // atualiza local em vez de baixar a coleção inteira de novo
-    dados.lancamentos.push({
-        firestoreId: novoDoc.id,
-        id: novoId,
-        tipo,
-        valor,
-        descricao,
-        cofrinhoId,
-        data
-    });
-
-	document.getElementById("valor").value = "";
-	document.getElementById("descricao").value = "";
+    document.getElementById("valor").value = "";
+    document.getElementById("descricao").value = "";
     atualizarTudo();
 }
+	
+// =====================================================================
+// 3) excluir — pede confirmação e apaga a transferência em par
+// =====================================================================
 async function excluir(firestoreId){
 
-    await deleteDoc(
-        doc(db, "lancamentos", firestoreId)
-    );
+    const item = dados.lancamentos.find(x => x.firestoreId === firestoreId);
+    if(!item) return;
 
-    // remove local em vez de baixar a coleção inteira de novo
-    dados.lancamentos =
-        dados.lancamentos.filter(
-            x => x.firestoreId !== firestoreId
-        );
+    const par = item.transferencia
+        ? dados.lancamentos.filter(x => x.transferencia === item.transferencia)
+        : [item];
 
+    const pergunta = par.length > 1
+        ? "Excluir a transferência inteira (saída e entrada)?"
+        : "Excluir este lançamento?";
+
+    if(!confirm(pergunta)) return;
+
+    try{
+        const lote = writeBatch(db);
+        par.forEach(x => lote.delete(doc(db, "lancamentos", x.firestoreId)));
+        await lote.commit();
+    }catch(erro){
+        alert("Não foi possível excluir. Tente de novo.");
+        return;
+    }
+
+    dados.lancamentos = dados.lancamentos.filter(x => !par.includes(x));
     atualizarTudo();
 }
+
+// =====================================================================
+// 4) transferirEntreCofrinhos — grava os dois lados juntos ou nenhum
+// =====================================================================
 async function transferirEntreCofrinhos(){
 
-    const origemId =
-        document.getElementById("transfOrigem").value;
-
-    const destinoId =
-        document.getElementById("transfDestino").value;
-
-    const valor =
-        parseFloat(document.getElementById("transfValor").value);
-
+    const origemId = document.getElementById("transfOrigem").value;
+    const destinoId = document.getElementById("transfDestino").value;
+    const valor = parseFloat(document.getElementById("transfValor").value);
     const descricaoDigitada =
         document.getElementById("transfDescricao").value.trim();
+    const botao = document.getElementById("btnTransferir");
+
+    if(botao.disabled) return;
 
     if(!origemId || !destinoId){
         alert("Escolha os dois cofrinhos");
@@ -1451,79 +1465,65 @@ async function transferirEntreCofrinhos(){
         return;
     }
 
-    // mesma validação de saldo já usada no saque normal
-    const calculo = calcularSistema();
+    const saldoOrigem = calcularSistema().saldoCofres?.[origemId] || 0;
 
-    const saldoOrigem =
-        calculo.saldoCofres?.[origemId] || 0;
-
-    if(valor > saldoOrigem){
+    if(Math.round(valor * 100) > Math.round(saldoOrigem * 100)){
         alert("Saldo insuficiente no cofrinho de origem");
         return;
     }
 
-    const hoje =
-        new Date().toISOString().split("T")[0];
-
-    const nomeOrigem = obterNomeCofrinho(origemId);
-    const nomeDestino = obterNomeCofrinho(destinoId);
-
+    const data = dataParaStr(new Date()); // data local, não UTC
     const idBase = Date.now();
 
-    const descSaida =
-        descricaoDigitada || `Transferência para ${nomeDestino}`;
-
-    const descEntrada =
-        descricaoDigitada || `Transferência de ${nomeOrigem}`;
-
-    // por baixo dos panos é exatamente uma saída + uma entrada —
-    // a mesma coisa que dá pra fazer manualmente, só que numa ação só.
-    // isso mantém a calcularSistema() 100% intocada.
-    const docSaida = await addDoc(collection(db, "lancamentos"),{
+    const saida = {
         id: idBase,
-        tipo:"saida",
+        tipo: "saida",
         valor,
-        descricao: descSaida,
+        descricao: descricaoDigitada ||
+            `Transferência para ${obterNomeCofrinho(destinoId)}`,
         cofrinhoId: origemId,
-        data: hoje
-    });
+        data,
+        transferencia: idBase
+    };
 
-    const docEntrada = await addDoc(collection(db, "lancamentos"),{
+    const entrada = {
         id: idBase + 1,
-        tipo:"entrada",
+        tipo: "entrada",
         valor,
-        descricao: descEntrada,
+        descricao: descricaoDigitada ||
+            `Transferência de ${obterNomeCofrinho(origemId)}`,
         cofrinhoId: destinoId,
-        data: hoje
-    });
+        data,
+        transferencia: idBase
+    };
 
-    // atualiza local em vez de baixar a coleção inteira de novo
+    const refSaida = doc(collection(db, "lancamentos"));
+    const refEntrada = doc(collection(db, "lancamentos"));
+
+    botao.disabled = true;
+
+    try{
+        const lote = writeBatch(db);
+        lote.set(refSaida, saida);
+        lote.set(refEntrada, entrada);
+        await lote.commit();
+    }catch(erro){
+        alert("Não foi possível transferir. Nada foi movido.");
+        return;
+    }finally{
+        botao.disabled = false;
+    }
+
     dados.lancamentos.push(
-        {
-            firestoreId: docSaida.id,
-            id: idBase,
-            tipo:"saida",
-            valor,
-            descricao: descSaida,
-            cofrinhoId: origemId,
-            data: hoje
-        },
-        {
-            firestoreId: docEntrada.id,
-            id: idBase + 1,
-            tipo:"entrada",
-            valor,
-            descricao: descEntrada,
-            cofrinhoId: destinoId,
-            data: hoje
-        }
+        { firestoreId: refSaida.id, ...saida },
+        { firestoreId: refEntrada.id, ...entrada }
     );
 
     document.getElementById("transfValor").value = "";
     document.getElementById("transfDescricao").value = "";
-
     atualizarTudo();
 }
+	
 window.transferirEntreCofrinhos = transferirEntreCofrinhos;
 window.adicionarLancamento = adicionarLancamento;
 window.excluir = excluir;
@@ -1536,365 +1536,179 @@ function obterAliquotaIR(dias){
     return 0.85;
 }
 
+// =====================================================================
+// 5) calcularSistema
+// =====================================================================
 function calcularSistema(){
 
-    const lista = [...dados.lancamentos];
+    const lista = [...dados.lancamentos].sort((a,b) =>
+        a.data.localeCompare(b.data) || a.id - b.id
+    );
 
-    lista.sort((a,b)=>new Date(a.data)-new Date(b.data));
-
-    if(lista.length===0){
-        return {
-            saldo:0,
-            totalRendimentos:0,
-            rendimentoHoje:0,
-            historicoSaldo:[]
-        };
-    }
-
-    let cofres = {};
+    const cofres = {};
+    const rendimentoHojeCofres = {};
+    const extratoCofres = {};
+    const historicoSaldo = [];
 
     let totalRendimentos = 0;
     let rendimentoHoje = 0;
-	let rendimentoHojeCofres = {};
-	let extratoCofres = {};
-    let historicoSaldo = [];
-
-    let dataInicio = new Date(lista[0].data + "T00:00:00");
-
-    let hoje = new Date();
-    hoje.setHours(0,0,0,0);
-
+    let totalDepositado = 0;
+    let totalRetirado = 0;
     let indice = 0;
 
     const agora = new Date();
+    const hojeStr = dataParaStr(agora);
+    const passouHorarioRendimento = agora.getHours() >= 3;
 
-    const passouHorarioRendimento =
-        agora.getHours() >= 3;
+    const hoje = new Date();
+    hoje.setHours(0,0,0,0);
 
-    for(
-        let d = new Date(dataInicio);
-        d <= hoje;
-        d.setDate(d.getDate()+1)
-    ){
+    const somar = lotes => lotes.reduce((s,x) => s + x.valor, 0);
 
-        const dataAtual =
-            d.toISOString().split("T")[0];
-		const movimentacoesHoje = [];
-        // movimentações do dia
-        while(
-            indice < lista.length &&
-            lista[indice].data === dataAtual
-        ){
+    const inicio = lista.length
+        ? new Date(lista[0].data + "T00:00:00")
+        : new Date(hoje.getTime() + 86400000); // sem lançamentos: não roda
 
-			const mov = lista[indice];
-			indice++;
-			
-			movimentacoesHoje.push(mov);
+    for(let d = inicio; d <= hoje; d.setDate(d.getDate() + 1)){
 
-            // DEPÓSITO
-			const nome =
-				(mov.cofrinhoId || "sem-cofre")
-				.trim()
+        const dataAtual = dataParaStr(d);
 
-			if(!cofres[nome]){
-				cofres[nome] = [];
-			}
+        // movimentações do dia (valem na hora, inclusive fim de semana)
+        while(indice < lista.length && lista[indice].data === dataAtual){
 
-			if(mov.tipo === "entrada"){
+            const mov = lista[indice++];
+            const nome = (mov.cofrinhoId || "sem-cofre").trim();
 
-				cofres[nome].push({
-					valor: mov.valor,
-					valorInicial: mov.valor,
-					dataEntrada: mov.data
-				});
-
-			}
-
-            
-			// RETIRADA
-		else{
-		
-		    // Se for hoje, não processa agora.
-		    // Vai processar depois do rendimento.
-		    if(
-		        dataAtual === hoje.toISOString().split("T")[0]
-		    ){
-		        continue;
-		    }
-		
-		    const nome =
-		        (mov.cofrinhoId || "sem-cofre")
-		        .trim()
-		
-		    if(!cofres[nome]){
-		        cofres[nome] = [];
-		    }
-		
-		    let restante = mov.valor;
-				for(let i=0; i<cofres[nome].length; i++){
-
-					if(restante <= 0) break;
-
-					const lote = cofres[nome][i];
-
-					const rendimento =
-					    lote.valor - lote.valorInicial;
-					
-					if(lote.valorInicial <= restante){
-					
-					    restante -= lote.valorInicial;
-					
-					    lote.valor = rendimento;
-					
-					    lote.valorInicial = 0;
-					
-					}else{
-					
-					    lote.valor -= restante;
-					
-					    lote.valorInicial -= restante;
-					
-					    restante = 0;
-					}
-
-				}
-
-			cofres[nome] =
-			    cofres[nome].filter(
-			        x => x.valorInicial > 0 || x.valor > 0
-			    );
-
-			}
-
-        }
-
-        if(
-            isDiaUtil(d)
-        ){
-
-            if(
-                dataAtual === hoje.toISOString().split("T")[0] &&
-                !passouHorarioRendimento
-            ){
-                continue;
-            }
-
-            let rendimentoDia = 0;
-
-		const taxa100Hoje = obterTaxa100CDI(dataAtual);
-		
-		// faixa compartilhada: só cofrinhos SEM limite próprio
-		let saldoPool = 0;
-		for(let nome in cofres){
-		    if(!obterConfigCofrinho(nome).limite){
-		        saldoPool += cofres[nome].reduce((s,x)=>s+x.valor,0);
-		    }
-		}
-		
-		for(let nome in cofres){
-		
-		    const saldoCofre =
-		        cofres[nome].reduce((s,x)=>s+x.valor,0);
-		
-		    const taxaEfetivaHoje =
-		        obterTaxaCofrinho(nome, saldoCofre, saldoPool, taxa100Hoje, dataAtual);
-		
-		    for(let lote of cofres[nome]){
-
-                // não rende no dia do depósito
-                if(lote.dataEntrada === dataAtual){
-                    continue;
-                }
-
-                const dataEntrada =
-                    new Date(lote.dataEntrada + "T00:00:00");
-
-                const diasInvestidos =
-                    Math.floor(
-                        (d - dataEntrada) / 86400000
-                    );
-
-                const rendimentoBruto =
-                    lote.valor * taxaEfetivaHoje;
-
-                const aliquota =
-                    obterAliquotaIR(diasInvestidos);
-
-                const rendimentoLiquido =
-                    rendimentoBruto * aliquota;
-
-                lote.valor += rendimentoLiquido;
-
-                rendimentoDia += rendimentoLiquido;
-				if(dataAtual === hoje.toISOString().split("T")[0]){
-				    rendimentoHojeCofres[nome] =
-				        (rendimentoHojeCofres[nome] || 0) + rendimentoLiquido;
-				}
-
-                totalRendimentos += rendimentoLiquido;
-                if(!extratoCofres[nome]) extratoCofres[nome] = {};
-                if(!extratoCofres[nome][dataAtual]){
-                    extratoCofres[nome][dataAtual] = {
-                        data: dataAtual,
-                        saldoBase: 0,
-                        rendimento: 0,
-                        taxa: taxaEfetivaHoje
-                    };
-                }
-                extratoCofres[nome][dataAtual].saldoBase += (lote.valor - rendimentoLiquido);
-                extratoCofres[nome][dataAtual].rendimento += rendimentoLiquido;
-				}
-
-			}
-
-            if(
-                dataAtual === hoje.toISOString().split("T")[0]
-            ){
-                rendimentoHoje = rendimentoDia;
-            }
-			if(
-			    dataAtual === hoje.toISOString().split("T")[0]
-			){
-			
-			    const retiradasHoje =
-			        movimentacoesHoje.filter(
-			            x => x.tipo === "saida"
-			        );
-			
-			    retiradasHoje.forEach(mov=>{
-			
-			        const nome =
-			            (mov.cofrinhoId || "sem-cofre")
-			            .trim();
-			
-			        if(!cofres[nome]){
-			            cofres[nome] = [];
-			        }
-			
-			        let restante = mov.valor;
-			
-			        for(
-			            let i=0;
-			            i<cofres[nome].length;
-			            i++
-			        ){
-			
-			            if(restante <= 0) break;
-			
-			            const lote =
-			                cofres[nome][i];
-			
-						const rendimento =
-						    lote.valor - lote.valorInicial;
-						
-						if(lote.valorInicial <= restante){
-						
-						    restante -= lote.valorInicial;
-						
-						    lote.valor = rendimento;
-						
-						    lote.valorInicial = 0;
-						
-						}else{
-						
-						    lote.valor -= restante;
-						
-						    lote.valorInicial -= restante;
-						
-						    restante = 0;
-						}
-			        }
-			
-				cofres[nome] =
-				    cofres[nome]
-				    .filter(
-				        x => x.valorInicial > 0 || x.valor > 0
-				    );
-			
-			    });
-			
-			}
-        }
-
-		let saldoAtual = 0;
-
-		for(let nome in cofres){
-
-			saldoAtual +=
-				cofres[nome]
-				.reduce((s,x)=>s+x.valor,0);
-
-		}
-
-        let totalDepositado = 0;
-        let totalRetirado = 0;
-
-        for(let i = 0; i <= indice - 1; i++){
-
-            const mov = lista[i];
+            if(!cofres[nome]) cofres[nome] = [];
 
             if(mov.tipo === "entrada"){
-                totalDepositado += mov.valor;
-            }else{
-                totalRetirado += mov.valor;
-            }
 
+                totalDepositado += mov.valor;
+
+                cofres[nome].push({
+                    valor: mov.valor,
+                    valorInicial: mov.valor,
+                    dataEntrada: mov.data
+                });
+
+            }else{
+
+                totalRetirado += mov.valor;
+                let restante = mov.valor;
+
+                // primeiro sai o que foi depositado
+                for(const lote of cofres[nome]){
+                    const tira = Math.min(lote.valorInicial, restante);
+                    lote.valorInicial -= tira;
+                    lote.valor -= tira;
+                    restante -= tira;
+                }
+
+                // depois sai o rendimento
+                for(const lote of cofres[nome]){
+                    const tira = Math.min(lote.valor, restante);
+                    lote.valor -= tira;
+                    restante -= tira;
+                }
+
+                cofres[nome] = cofres[nome].filter(x => x.valor > 0.000001);
+            }
         }
 
-        const lucroAtual =
-            saldoAtual - (totalDepositado - totalRetirado);
+        // rendimento do dia
+        if(isDiaUtil(d) && (dataAtual !== hojeStr || passouHorarioRendimento)){
+
+            const taxa100 = obterTaxa100CDI(dataAtual);
+
+            // faixa compartilhada: só cofrinhos sem limite próprio
+            let saldoPool = 0;
+            for(const nome in cofres){
+                if(!obterConfigCofrinho(nome).limite){
+                    saldoPool += somar(cofres[nome]);
+                }
+            }
+
+            for(const nome in cofres){
+
+                const taxa = obterTaxaCofrinho(
+                    nome, somar(cofres[nome]), saldoPool, taxa100, dataAtual
+                );
+
+                for(const lote of cofres[nome]){
+
+                    // não rende no dia do depósito
+                    if(lote.dataEntrada === dataAtual) continue;
+
+                    const dias = Math.floor(
+                        (d - new Date(lote.dataEntrada + "T00:00:00")) / 86400000
+                    );
+
+                    const rendimento =
+                        lote.valor * taxa * obterAliquotaIR(dias);
+
+                    if(!extratoCofres[nome]) extratoCofres[nome] = {};
+                    if(!extratoCofres[nome][dataAtual]){
+                        extratoCofres[nome][dataAtual] = {
+                            data: dataAtual,
+                            saldoBase: 0,
+                            rendimento: 0,
+                            taxa
+                        };
+                    }
+                    extratoCofres[nome][dataAtual].saldoBase += lote.valor;
+                    extratoCofres[nome][dataAtual].rendimento += rendimento;
+
+                    lote.valor += rendimento;
+                    totalRendimentos += rendimento;
+
+                    if(dataAtual === hojeStr){
+                        rendimentoHoje += rendimento;
+                        rendimentoHojeCofres[nome] =
+                            (rendimentoHojeCofres[nome] || 0) + rendimento;
+                    }
+                }
+            }
+        }
+
+        const saldoDia =
+            Object.values(cofres).reduce((s,l) => s + somar(l), 0);
 
         historicoSaldo.push({
-            data:dataAtual,
-
-            saldo:Number(saldoAtual.toFixed(2)),
-
-            depositado:Number(totalDepositado.toFixed(2)),
-
-            retirado:Number(totalRetirado.toFixed(2)),
-
-            lucro:Number(lucroAtual.toFixed(2))
+            data: dataAtual,
+            saldo: Number(saldoDia.toFixed(2)),
+            depositado: Number(totalDepositado.toFixed(2)),
+            retirado: Number(totalRetirado.toFixed(2)),
+            lucro: Number(
+                (saldoDia - (totalDepositado - totalRetirado)).toFixed(2)
+            )
         });
     }
 
-	let saldoFinal = 0;
+    let saldoFinal = 0;
+    const saldoCofres = {};
+    const rendimentoCofres = {};
 
-	let saldoCofres = {};
-	let rendimentoCofres = {};
+    for(const nome in cofres){
+        const saldo = somar(cofres[nome]);
+        const investido = cofres[nome].reduce((s,x) => s + x.valorInicial, 0);
 
-	for(let nome in cofres){
-	
-	    const saldo =
-	        cofres[nome]
-	        .reduce((s,x)=>s+x.valor,0);
-	
-	    const investido =
-	        cofres[nome]
-	        .reduce((s,x)=>s+x.valorInicial,0);
-	
-	    const rendimento =
-	        saldo - investido;
-	
-	    saldoCofres[nome] = saldo;
-	
-	    rendimentoCofres[nome] = rendimento;
-	
-	    saldoFinal = Number(
-	        (saldoFinal + saldo).toFixed(2)
-	    );
-	}
+        saldoCofres[nome] = saldo;
+        rendimentoCofres[nome] = saldo - investido;
+        saldoFinal += saldo;
+    }
 
-	return {
-        saldo:Number(saldoFinal.toFixed(2)),
-        totalRendimentos:Number(totalRendimentos.toFixed(2)),
-        rendimentoHoje:Number(rendimentoHoje.toFixed(2)),
-		historicoSaldo,
-		saldoCofres,
-		rendimentoCofres,
-		rendimentoHojeCofres,
-		extratoCofres
-	};
+    return {
+        saldo: Number(saldoFinal.toFixed(2)),
+        totalRendimentos: Number(totalRendimentos.toFixed(2)),
+        rendimentoHoje: Number(rendimentoHoje.toFixed(2)),
+        historicoSaldo,
+        saldoCofres,
+        rendimentoCofres,
+        rendimentoHojeCofres,
+        extratoCofres
+    };
 }
+	
 function preverSaldo(saldoCofres,dias){
     // aceita tanto o objeto {cofrinho: saldo} quanto um número solto
     const valores = (typeof saldoCofres === "number")
@@ -3399,10 +3213,7 @@ function gerarExtratoCofrinho(id){
 window.gerarExtratoCofrinho = gerarExtratoCofrinho;
 window.gerarPDFResumo = gerarPDFResumo;
 
-document.getElementById("data").value =
-    new Date().toISOString().split("T")[0];
-
-
+document.getElementById("data").value = dataParaStr(new Date());
 
 await carregarCofrinhos();
 
