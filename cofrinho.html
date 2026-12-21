@@ -1557,7 +1557,7 @@ function calcularSistema(){
     for(let d = inicio; d <= hoje; d.setDate(d.getDate() + 1)){
 
         const dataAtual = dataParaStr(d);
-
+		const retiradas = [];
         // movimentações do dia (valem na hora, inclusive fim de semana)
         while(indice < lista.length && lista[indice].data === dataAtual){
 
@@ -1577,26 +1577,8 @@ function calcularSistema(){
                 });
 
             }else{
-
                 totalRetirado += mov.valor;
-                let restante = mov.valor;
-
-                // primeiro sai o que foi depositado
-                for(const lote of cofres[nome]){
-                    const tira = Math.min(lote.valorInicial, restante);
-                    lote.valorInicial -= tira;
-                    lote.valor -= tira;
-                    restante -= tira;
-                }
-
-                // depois sai o rendimento
-                for(const lote of cofres[nome]){
-                    const tira = Math.min(lote.valor, restante);
-                    lote.valor -= tira;
-                    restante -= tira;
-                }
-
-                cofres[nome] = cofres[nome].filter(x => x.valor > 0.000001);
+                retiradas.push(mov); // sai depois do rendimento
             }
         }
 
@@ -1656,7 +1638,27 @@ function calcularSistema(){
                 }
             }
         }
+        for(const mov of retiradas){
+            const nome = (mov.cofrinhoId || "sem-cofre").trim();
+            let restante = mov.valor;
 
+            // primeiro sai o que foi depositado
+            for(const lote of cofres[nome]){
+                const tira = Math.min(lote.valorInicial, restante);
+                lote.valorInicial -= tira;
+                lote.valor -= tira;
+                restante -= tira;
+            }
+
+            // depois sai o rendimento
+            for(const lote of cofres[nome]){
+                const tira = Math.min(lote.valor, restante);
+                lote.valor -= tira;
+                restante -= tira;
+            }
+
+            cofres[nome] = cofres[nome].filter(x => x.valor > 0.000001);
+        }
         const saldoDia =
             Object.values(cofres).reduce((s,l) => s + somar(l), 0);
 
