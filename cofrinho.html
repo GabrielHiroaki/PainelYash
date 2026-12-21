@@ -3218,7 +3218,11 @@ function renderBancos(){
     const select = document.getElementById("cofrinho");
     area.innerHTML = "";
  
-    dados.cofrinhos.forEach((cofre, i)=>{
+    const saldoDe = c => ultimoCalculo?.saldoCofres?.[c.firestoreId] || 0;
+    const ordenados = [...dados.cofrinhos].sort((a,b) => saldoDe(b) - saldoDe(a));
+
+    ordenados.forEach(cofre=>{
+        const i = dados.cofrinhos.indexOf(cofre); // mantém a cor de cada um
         const botao = document.createElement("button");
         botao.type = "button";
         botao.className = "banco" + (select.value === cofre.firestoreId ? " ativo" : "");
